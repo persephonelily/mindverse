@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MindSpace — Eksplorasi Materi Hukum Perdata</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Neat Handwriting (Patrick Hand & Caveat) + Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <script>
+        // Konfigurasi tema warna mid-tone slate-blue, soft cyan, dan kertas cokelat hangat (kraft/tan)
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Patrick Hand"', '"Plus Jakarta Sans"', 'cursive', 'sans-serif'],
+                        handwriting: ['"Patrick Hand"', 'cursive'],
+                        script: ['"Caveat"', 'cursive'],
+                        display: ['"Patrick Hand"', '"Plus Jakarta Sans"', 'cursive'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        slatebook: {
+                            50: '#EDF4FA',
+                            100: '#D6E6F3',
+                            200: '#AFCBE3',
+                            300: '#81ABD0',
+                            400: '#5587B8',
+                            500: '#3B6E9E',
+                            600: '#2D5882',
+                            700: '#244668',
+                            800: '#1E3955',
+                            900: '#182D44',
+                        },
+                        cyansoft: {
+                            50: '#EAF9FC',
+                            100: '#CCF0F7',
+                            200: '#9CE0EE',
+                            300: '#68C9DF',
+                            400: '#3FB0CA',
+                            500: '#2994AE',
+                            600: '#20778F',
+                            700: '#1E5F73',
+                        },
+                        kraft: {
+                            50: '#F5ECDC',
+                            100: '#EFE1C8',
+                            200: '#E6D3B3',
+                            300: '#DCC49E',
+                            400: '#CEB286',
+                            500: '#BA9B6C',
+                            600: '#9E7E50',
+                            700: '#7D613B',
+                            800: '#5E482B',
+                            900: '#3F301C',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Latar belakang meja belajar bernuansa mid-tone slate-blue & soft cyan yang seimbang */
+        body {
+            background-color: #26496B;
+            background-image:
+                linear-gradient(to right, rgba(156, 224, 238, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(156, 224, 238, 0.06) 1px, transparent 1px),
+                radial-gradient(circle at 18% 12%, rgba(104, 201, 223, 0.18), transparent 46%),
+                radial-gradient(circle at 85% 20%, rgba(129, 171, 208, 0.20), transparent 44%),
+                linear-gradient(160deg, #21405F 0%, #2B537A 52%, #234768 100%);
+            background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%, 100% 100%;
+            color: #2A1F12;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Sampul & bingkai buku catatan (bound notebook) */
+        .bound-cover {
+            background: linear-gradient(145deg, #234463 0%, #2C557C 55%, #20405E 100%);
+            border: 1.5px solid rgba(156, 224, 238, 0.35);
+            box-shadow:
+                0 22px 45px -15px rgba(10, 22, 36, 0.55),
+                inset 0 1px 0 rgba(234, 249, 252, 0.25);
+        }
+
+        /* Jilid punggung buku (bound spine) dengan jahitan/ring halus */
+        .notebook-spine {
+            position: relative;
+            background: linear-gradient(90deg, #1A334B 0%, #2A5075 45%, #1E3B57 100%);
+            border-right: 2px solid #9E7E50;
+            box-shadow: inset -4px 0 10px rgba(15, 28, 42, 0.35);
+        }
+
+        .spine-stitch {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                transparent 0px,
+                transparent 18px,
+                rgba(156, 224, 238, 0.32) 18px,
+                rgba(156, 224, 238, 0.32) 22px,
+                transparent 22px,
+                transparent 40px
+            );
+        }
+
+        /* Halaman kertas cokelat hangat (kraft/tan notebook paper) dengan garis tulis tangan halus */
+        .kraft-page {
+            background-color: #E6D3B3;
+            background-image:
+                repeating-linear-gradient(
+                    to bottom,
+                    transparent 0px,
+                    transparent 29px,
+                    rgba(125, 97, 59, 0.13) 29px,
+                    rgba(125, 97, 59, 0.13) 30px
+                ),
+                radial-gradient(circle at 12% 8%, rgba(245, 236, 220, 0.45), transparent 42%),
+                radial-gradient(circle at 90% 92%, rgba(186, 155, 108, 0.28), transparent 48%),
+                linear-gradient(180deg, #E8D7B9 0%, #DFC8A4 100%);
+            background-size: 100% 30px, 100% 100%, 100% 100%, 100% 100%;
+            border: 1px solid #C6A779;
+            box-shadow:
+                inset 10px 0 18px -12px rgba(94, 72, 43, 0.35),
+                0 12px 26px -12px rgba(14, 28, 44, 0.35);
+        }
+
+        /* Kartu catatan di dalam halaman buku */
+        .kraft-card {
+            background: rgba(245, 236, 220, 0.82);
+            border: 1px solid #C6A779;
+            box-shadow: 0 4px 12px -6px rgba(94, 72, 43, 0.22);
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, background-color 0.22s ease;
+        }
+
+        .kraft-card:hover {
+            transform: translateY(-2px);
+            border-color: #2994AE;
+            background: rgba(248, 241, 229, 0.96);
+        }
+
+        /* Efek buka halaman buku yang halus (smooth page-turn) */
+        @keyframes pageFlipIn {
+            0% {
+                opacity: 0;
+                transform: perspective(1600px) rotateY(-6deg) translateX(12px);
+            }
+            100% {
+                opacity: 1;
+                transform: perspective(1600px) rotateY(0deg) translateX(0);
+            }
+        }
+
+        @keyframes bookTurnForwardSmooth {
+            0% {
+                opacity: 0.15;
+                transform: perspective(1800px) rotateY(-24deg) translateX(18px) scale(0.992);
+                box-shadow: -10px 0 22px rgba(15, 28, 42, 0.16);
+            }
+            60% {
+                opacity: 0.92;
+                transform: perspective(1800px) rotateY(-4deg) translateX(3px) scale(0.999);
+                box-shadow: -3px 0 8px rgba(15, 28, 42, 0.06);
+            }
+            100% {
+                opacity: 1;
+                transform: perspective(1800px) rotateY(0deg) translateX(0) scale(1);
+                box-shadow: 0 0 0 rgba(15, 28, 42, 0);
+            }
+        }
+
+        @keyframes bookTurnBackwardSmooth {
+            0% {
+                opacity: 0.15;
+                transform: perspective(1800px) rotateY(20deg) translateX(-18px) scale(0.992);
+                box-shadow: 10px 0 22px rgba(15, 28, 42, 0.14);
+            }
+            60% {
+                opacity: 0.92;
+                transform: perspective(1800px) rotateY(3deg) translateX(-3px) scale(0.999);
+                box-shadow: 3px 0 8px rgba(15, 28, 42, 0.05);
+            }
+            100% {
+                opacity: 1;
+                transform: perspective(1800px) rotateY(0deg) translateX(0) scale(1);
+                box-shadow: 0 0 0 rgba(15, 28, 42, 0);
+            }
+        }
+
+        .page-flip-enter {
+            animation: pageFlipIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform-origin: left center;
+        }
+
+        .book-stage-wrap {
+            perspective: 1800px;
+        }
+
+        .book-turn-next {
+            animation: bookTurnForwardSmooth 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+            transform-origin: left center;
+            backface-visibility: hidden;
+            will-change: transform, opacity;
+        }
+
+        .book-turn-prev {
+            animation: bookTurnBackwardSmooth 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+            transform-origin: left center;
+            backface-visibility: hidden;
+            will-change: transform, opacity;
+        }
+
+        .open-btn-book {
+            box-shadow: 0 10px 24px -6px rgba(13, 27, 42, 0.45), 0 0 0 1px rgba(156, 224, 238, 0.45);
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+        }
+
+        .open-btn-book:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px -6px rgba(41, 148, 174, 0.55), 0 0 0 2px rgba(156, 224, 238, 0.75);
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #DFC8A4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #9E7E50;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2D5882;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyansoft-200 selection:text-slatebook-900">
+
+    <!-- ===================================================================== -->
+    <!-- 1. LAYAR SAPAAN PEMBUKA (WELCOME SCREEN - BAHASA INGGRIS)           -->
+    <!-- ===================================================================== -->
+    <section id="welcomeGate" class="min-h-screen flex items-center justify-center px-4 sm:px-6 py-12">
+        <div class="max-w-2xl w-full bound-cover rounded-3xl p-1.5 sm:p-2 page-flip-enter">
+            <div class="flex rounded-[1.35rem] overflow-hidden">
+                <!-- Punggung jilid buku di sisi kiri -->
+                <div class="w-4 sm:w-6 notebook-spine spine-stitch shrink-0" aria-hidden="true"></div>
+
+                <!-- Halaman depan kertas cokelat hangat -->
+                <div class="flex-1 kraft-page p-7 sm:p-12 text-center relative">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slatebook-700/90 text-cyansoft-100 font-mono text-xs font-semibold border border-cyansoft-300/40">
+                        <span class="w-2 h-2 rounded-full bg-cyansoft-300"></span>
+                        <span>MINDSPACE // NOTEBOOK EDITION</span>
+                    </div>
+
+                    <h1 class="font-script text-4xl sm:text-6xl font-bold text-slatebook-900 tracking-wide mt-6 leading-tight">
+                        Welcome to <span class="text-slatebook-600 underline decoration-cyansoft-500/70 decoration-2 underline-offset-4">MindSpace</span>,
+                    </h1>
+                    <p class="font-handwriting mt-3 text-xl sm:text-2xl text-kraft-900 leading-relaxed">
+                        a boundless realm for exploring knowledge.
+                    </p>
+                    <p class="font-handwriting mt-2 text-lg sm:text-xl font-bold text-cyansoft-700 bg-kraft-50/90 inline-block px-5 py-1.5 rounded-xl border border-kraft-400">
+                        One mind, infinite possibilities.
+                    </p>
+
+                    <div class="mt-9 flex flex-col items-center">
+                        <button
+                            id="openAppBtn"
+                            type="button"
+                            class="open-btn-book inline-flex items-center justify-center gap-3 px-10 py-3.5 rounded-2xl bg-gradient-to-r from-slatebook-700 via-slatebook-600 to-cyansoft-600 text-cyansoft-50 font-mono text-base sm:text-lg font-bold tracking-widest uppercase cursor-pointer"
+                        >
+                            <span>OPEN</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. BUKU CATATAN UTAMA MINDSPACE (UI & MATERI DALAM BAHASA INDONESIA) -->
+    <!-- ===================================================================== -->
+    <div id="mainWorkspace" class="hidden max-w-6xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
+        <div class="bound-cover rounded-3xl p-1.5 sm:p-2.5 page-flip-enter">
+            <div class="flex rounded-[1.35rem] overflow-hidden">
+                <!-- Punggung jilid buku di sisi kiri -->
+                <aside class="w-4 sm:w-7 notebook-spine spine-stitch shrink-0" aria-hidden="true"></aside>
+
+                <!-- Lembar utama buku catatan -->
+                <div class="flex-1 kraft-page p-4 sm:p-8 min-w-0">
+                    <!-- Header Buku & Pencarian -->
+                    <header class="kraft-card rounded-2xl p-5 sm:p-7 mb-6 border-kraft-400">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-kraft-400/60">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2 mb-2">
+                                    <span class="font-mono text-xs font-bold px-3 py-1 rounded-full bg-slatebook-700 text-cyansoft-100">
+                                        BUKU CATATAN // HUKUM PERDATA
+                                    </span>
+                                    <span class="font-mono text-xs font-semibold px-3 py-1 rounded-full bg-cyansoft-100 text-cyansoft-700 border border-cyansoft-300">
+                                        8 BAB + TABEL RINGKAS
+                                    </span>
+                                </div>
+                                <h2 class="font-script text-3xl sm:text-4xl font-bold text-slatebook-900 tracking-wide">
+                                    Catatan Kuliah &amp; Ringkasan Materi Hukum Perdata
+                                </h2>
+                                <p class="text-kraft-900 text-base sm:text-lg mt-1.5 max-w-3xl leading-relaxed">
+                                    Catatan terstruktur untuk persiapan UAS Hukum Perdata (Buku II &amp; Buku III KUHPerdata beserta peraturan terkait), lengkap dengan poin penting, asas, pasal acuan, fokus ujian, dan studi kasus.
+                                </p>
+                            </div>
+
+                            <button
+                                id="backToWelcomeBtn"
+                                type="button"
+                                class="self-start md:self-center shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slatebook-700 hover:bg-slatebook-800 text-cyansoft-50 text-sm font-bold transition cursor-pointer shadow-xs"
+                            >
+                                <svg class="w-4 h-4 text-cyansoft-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                                </svg>
+                                <span>Layar Sapaan</span>
+                            </button>
+                        </div>
+
+                        <!-- Kolom Pencarian Pasal, Asas, atau Istilah -->
+                        <div class="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                            <div class="relative flex-1">
+                                <svg class="w-4 h-4 text-slatebook-600 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="11" cy="11" r="8" />
+                                    <path stroke-linecap="round" d="m21 21-4.35-4.35" />
+                                </svg>
+                                <input
+                                    id="searchInput"
+                                    type="text"
+                                    placeholder="Cari nomor pasal, asas, atau istilah (misalnya: 499, 1320, 1365, 1381, somasi, legitime portie, arbitrase)..."
+                                    class="w-full pl-11 pr-10 py-2.5 rounded-xl bg-kraft-50 border border-kraft-400 text-base text-slatebook-900 placeholder-kraft-700/70 focus:outline-none focus:ring-2 focus:ring-cyansoft-500 focus:bg-kraft-50 transition"
+                                />
+                                <button
+                                    id="clearSearchBtn"
+                                    type="button"
+                                    aria-label="Hapus pencarian"
+                                    class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-kraft-700 hover:text-slatebook-900 font-bold text-sm cursor-pointer"
+                                >
+                                    ✕
+                                </button>
+                            </div>
+                            <div id="progressIndicator" class="font-mono text-xs font-bold px-4 py-3 rounded-xl bg-kraft-50 border border-kraft-400 text-slatebook-900 text-center sm:text-left shrink-0">
+                                Ditandai dibaca: <span id="readCountText" class="text-cyansoft-700">0/8</span>
+                            </div>
+                        </div>
+                    </header>
+
+                    <!-- Hasil Pencarian (Muncul saat mengetik kata kunci) -->
+                    <section id="searchResultsBox" class="hidden kraft-card rounded-2xl p-5 sm:p-6 mb-6 border-2 border-cyansoft-500 page-flip-enter">
+                        <div class="flex items-center justify-between gap-3 mb-4">
+                            <h3 class="font-script text-2xl font-bold text-slatebook-900">
+                                Hasil Pencarian untuk "<span id="searchKeywordLabel" class="font-mono text-base text-cyansoft-700"></span>"
+                            </h3>
+                            <button
+                                id="closeSearchBoxBtn"
+                                type="button"
+                                class="px-3 py-1.5 rounded-xl bg-slatebook-700 hover:bg-slatebook-800 text-cyansoft-50 font-mono text-xs font-bold transition cursor-pointer"
+                            >
+                                Tutup
+                            </button>
+                        </div>
+                        <div id="searchResultsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                    </section>
+
+                    <!-- Tab Pembatas Bab Buku (Interactive Topic Tabs) -->
+                    <nav aria-label="Navigasi Bab Buku Hukum Perdata" class="mb-6">
+                        <div id="moduleTabsBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
+                            <!-- Diisi otomatis oleh JavaScript -->
+                        </div>
+                    </nav>
+
+                    <!-- Konten Halaman Buku / Tabel Ringkas -->
+                    <div class="book-stage-wrap">
+                        <main id="contentStage" class="space-y-6 book-turn-next">
+                            <!-- Diisi otomatis oleh JavaScript -->
+                        </main>
+                    </div>
+
+                    <!-- Footer Buku -->
+                    <footer class="mt-10 pt-5 border-t border-kraft-400/70 text-center text-sm text-kraft-800">
+                        <p class="font-mono text-xs font-bold text-slatebook-800">MINDSPACE NOTEBOOK // RINGKASAN MATERI HUKUM PERDATA</p>
+                        <p class="mt-1">Disusun berdasarkan materi perkuliahan &amp; ketentuan KUHPerdata beserta peraturan terkait.</p>
+                    </footer>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =====================================================================
+        // DATA MATERI LENGKAP (8 MODUL DALAM BAHASA INDONESIA)
+        // =====================================================================
+        const modulesData = [
+            {
+                id: 'benda',
+                code: '01',
+                tabName: 'Hukum Benda',
+                title: 'Hukum Benda (Zakenrecht — Buku II KUHPerdata)',
+                summary: 'Pengertian benda menurut Pasal 499 KUHPerdata, berbagai pembedaan benda, perbedaan hak kebendaan dan hak perorangan, kedudukan berkuasa (bezit), hak milik (eigendom), serta cara memperoleh hak kebendaan.',
+                keyPoints: [
+                    {
+                        title: 'Pengertian Benda (Pasal 499 KUHPerdata)',
+                        detail: 'Benda ialah tiap-tiap barang dan tiap-tiap hak yang dapat dikuasai oleh hak milik. Jadi, benda dalam hukum perdata tidak hanya barang berwujud (seperti tanah, kendaraan, atau mesin), tetapi juga hak-hak tertentu yang bernilai ekonomis (seperti piutang atau hak tagih).'
+                    },
+                    {
+                        title: 'Pembedaan Benda dalam Buku II KUHPerdata',
+                        detail: 'Meliputi benda bergerak vs tidak bergerak (Pasal 504–508, baik karena sifatnya, tujuannya, maupun penetapan undang-undang), benda bertubuh (berwujud) vs tidak bertubuh (tidak berwujud), benda yang dapat dipakai habis vs tidak dapat dipakai habis, benda yang dapat diganti vs tidak dapat diganti, benda yang dapat dibagi vs tidak dapat dibagi, serta benda yang berada dalam perdagangan vs di luar perdagangan.'
+                    },
+                    {
+                        title: 'Hak Kebendaan (Zakelijk Recht) vs Hak Perorangan (Persoonlijk Recht)',
+                        detail: 'Hak kebendaan memberikan kekuasaan langsung atas suatu benda, bersifat mutlak (dapat dipertahankan terhadap siapa pun), memiliki hak mengikuti benda (droit de suite), hak didahulukan (droit de preference), dan tunduk pada sistem tertutup. Sebaliknya, hak perorangan timbul dari hubungan perikatan, bersifat relatif (hanya terhadap pihak tertentu), dan tunduk pada sistem terbuka.'
+                    },
+                    {
+                        title: 'Bezit, Eigendom, dan Cara Memperoleh Hak Kebendaan',
+                        detail: 'Bezit adalah kedudukan menguasai atau menikmati suatu barang yang dikuasai seseorang seolah-olah miliknya sendiri (Pasal 529), baik dengan itikad baik maupun itikad buruk. Eigendom (hak milik, Pasal 570) adalah hak untuk menikmati kegunaan sesuatu kebendaan dengan leluasa dan berbuat bebas terhadapnya sepanjang tidak bertentangan dengan undang-undang, ketertiban umum, dan hak orang lain. Hak milik diperoleh melalui cara-cara dalam Pasal 584 KUHPerdata (pengambilan/pendakuan, perlekatan, daluwarsa, pewarisan, dan penyerahan/levering).'
+                    }
+                ],
+                principles: [
+                    {
+                        name: 'Asas Sistem Tertutup (Numerus Clausus)',
+                        desc: 'Jenis hak kebendaan telah ditetapkan secara terbatas oleh undang-undang; para pihak tidak dapat menciptakan macam hak kebendaan baru di luar yang diatur undang-undang.'
+                    },
+                    {
+                        name: 'Asas Publisitas',
+                        desc: 'Untuk benda tidak bergerak (seperti tanah dan bangunan), peralihan atau pembebanan haknya harus diumumkan melalui pendaftaran resmi agar dapat diketahui masyarakat luas.'
+                    },
+                    {
+                        name: 'Asas Droit de Suite & Droit de Preference',
+                        desc: 'Hak kebendaan tetap mengikuti bendanya ke tangan siapa pun benda itu berada (droit de suite), dan hak jaminan kebendaan memberi kedudukan didahulukan bagi pemegangnya (droit de preference).'
+                    },
+                    {
+                        name: 'Asas Bezit sebagai Alas Hak Sempurna (Pasal 1977 ayat 1)',
+                        desc: 'Terhadap benda bergerak yang tidak berupa bunga atau piutang atas nama, penguasaan nyata (bezit) berlaku sebagai bukti/alas hak yang sempurna bagi pihak yang menguasainya dengan itikad baik.'
+                    }
+                ],
+                articles: [
+                    { pasal: 'Pasal 499 KUHPerdata', uraian: 'Merumuskan pengertian benda sebagai tiap-tiap barang dan tiap-tiap hak yang dapat menjadi objek hak milik.' },
+                    { pasal: 'Pasal 504 – 508 KUHPerdata', uraian: 'Mengatur pembagian benda bergerak dan benda tidak bergerak beserta kriterianya.' },
+                    { pasal: 'Pasal 529 KUHPerdata', uraian: 'Menjelaskan kedudukan berkuasa (bezit), yaitu kedudukan seseorang yang menguasai suatu barang seolah-olah miliknya sendiri.' },
+                    { pasal: 'Pasal 570 KUHPerdata', uraian: 'Mengatur hak milik (eigendom) sebagai hak kebendaan paling utama dengan batasan undang-undang, ketertiban umum, dan tidak merugikan hak orang lain.' },
+                    { pasal: 'Pasal 584 KUHPerdata', uraian: 'Menyebutkan lima cara memperoleh hak milik: pendakuan (toeeigening), perlekatan (natrekking), daluwarsa (verjaring), pewarisan, dan penyerahan (levering).' },
+                    { pasal: 'Pasal 1977 ayat (1) & (2)', uraian: 'Bezit atas benda bergerak berlaku sebagai alas hak sempurna, dengan pengecualian batas waktu tiga tahun bagi barang yang hilang atau dicuri.' }
+                ],
+                examHighlights: [
+                    'Membedakan benda bergerak dan tidak bergerak serta cara penyerahannya (penyerahan nyata untuk benda bergerak, balik nama/pendaftaran untuk tanah dan benda tidak bergerak, serta cessie untuk piutang atas nama).',
+                    'Membedakan karakteristik hak kebendaan (absolut, droit de suite, sistem tertutup) dengan hak perorangan (relatif, sistem terbuka).',
+                    'Menerapkan ketentuan Pasal 1977 ayat (1) dan (2) KUHPerdata dalam kasus peralihan benda bergerak (penggelapan vs pencurian/kehilangan).'
+                ],
+                caseStudy: {
+                    title: 'Sengketa Kepemilikan Kamera Profesional yang Digadaikan Tanpa Izin',
+                    facts: 'Rizky meminjamkan satu unit kamera DSLR profesional beserta lensa miliknya kepada temannya, Bagas, selama empat hari untuk keperluan pemotretan tugas kampus. Alih-alih mengembalikannya, Bagas justru menggadaikan kamera tersebut kepada toko barang bekas milik Taufik seharga Rp6.000.000,- dan menggunakan uangnya untuk keperluan pribadi. Taufik menerima gadai tersebut secara wajar tanpa mengetahui bahwa kamera itu bukan milik Bagas. Ketika mengetahui kamera berada di toko Taufik, Rizky meminta agar kamera dikembalikan langsung tanpa membayar uang gadai karena ia merasa sebagai pemilik sah. Bagaimana kedudukan hukum masing-masing pihak?',
+                    analysis: [
+                        'Kamera merupakan benda bergerak bertubuh. Pada saat diserahkan kepada Bagas, peralihan yang terjadi adalah penguasaan sementara atas dasar pinjam-meminjam, bukan peralihan hak milik.',
+                        'Berdasarkan Pasal 1977 ayat (1) KUHPerdata, terhadap benda bergerak, kedudukan berkuasa (bezit) berlaku sebagai alas hak yang sempurna. Taufik yang bertindak dengan itikad baik dan patut memperoleh perlindungan hukum atas penguasaan benda bergerak tersebut.',
+                        'Pengecualian tiga tahun dalam Pasal 1977 ayat (2) KUHPerdata hanya berlaku apabila barang tersebut hilang atau dicuri. Dalam peristiwa ini, kamera diserahkan secara sukarela melalui perjanjian pinjam-meminjam lalu disalahgunakan/digelapkan oleh Bagas, sehingga bukan pencurian maupun kehilangan.',
+                        'Dengan demikian, Taufik dilindungi sebagai pihak yang beritikad baik atas benda bergerak tersebut, sementara Rizky memiliki hak tagih/tuntutan ganti rugi terhadap Bagas atas penyalahgunaan kepercayaan dan kerugian yang ditimbulkan.'
+                    ]
+                }
+            },
+            {
+                id: 'perikatan',
+                code: '02',
+                tabName: 'Hukum Perikatan',
+                title: 'Hukum Perikatan (Verbintenissenrecht — Buku III KUHPerdata)',
+                summary: 'Pengertian dan ruang lingkup perikatan di bidang harta kekayaan, sumber perikatan (perjanjian dan undang-undang), subjek serta objek/prestasi, macam-macam perikatan, dan asas-asasnya.',
+                keyPoints: [
+                    {
+                        title: 'Pengertian & Ruang Lingkup Perikatan',
+                        detail: 'Perikatan (verbintenis) adalah hubungan hukum di bidang harta kekayaan (vermogensrecht) antara dua pihak atau lebih, di mana satu pihak (kreditur) berhak menuntut suatu prestasi dan pihak lain (debitur) wajib memenuhi prestasi tersebut. Buku III KUHPerdata (Pasal 1233–1864) bersifat sistem terbuka (open system) dan tetap berlaku secara keseluruhan.'
+                    },
+                    {
+                        title: 'Sumber Hukum Perikatan (Pasal 1233, 1352, 1353 KUHPerdata)',
+                        detail: 'Perikatan lahir dari dua sumber: (1) Persetujuan/perjanjian (ex contractu, Pasal 1313); dan (2) Undang-undang (ex lege, Pasal 1352), yang terbagi menjadi perikatan karena undang-undang semata-mata dan perikatan karena undang-undang akibat perbuatan manusia (perbuatan halal seperti zaakwaarneming Pasal 1354 dan pembayaran tak terutang/onverschuldigde betaling Pasal 1359, serta perbuatan melawan hukum Pasal 1365).'
+                    },
+                    {
+                        title: 'Subjek dan Objek Perikatan (Prestasi)',
+                        detail: 'Subjek perikatan terdiri atas kreditur dan debitur, baik orang perorangan (natuurlijk persoon, dengan batas kecakapan Pasal 1330) maupun badan hukum (rechtspersoon, seperti PT, yayasan, atau koperasi). Objek perikatan adalah prestasi (Pasal 1234): memberikan sesuatu, berbuat sesuatu, atau tidak berbuat sesuatu. Prestasi harus tertentu/dapat ditentukan, diperbolehkan hukum/kesusilaan/ketertiban umum, dapat dilaksanakan, dan bernilai ekonomis.'
+                    },
+                    {
+                        title: 'Macam-Macam Perikatan dalam Buku III KUHPerdata',
+                        detail: 'Meliputi perikatan bersyarat (syarat tangguh Pasal 1263 & syarat batal Pasal 1265; Pasal 1253–1267), perikatan dengan ketetapan waktu (Pasal 1268–1271), perikatan alternatif/mana suka (Pasal 1272–1277), perikatan tanggung-menanggung/solider (Pasal 1278–1295), perikatan yang dapat dibagi dan tidak dapat dibagi (Pasal 1296–1303), serta perikatan dengan ancaman hukuman (Pasal 1304–1312).'
+                    }
+                ],
+                principles: [
+                    {
+                        name: 'Asas Sistem Terbuka (Open System)',
+                        desc: 'Ketentuan dalam Buku III KUHPerdata bersifat mengatur/pelengkap, sehingga para pihak bebas mengadakan hubungan perikatan sepanjang tidak melanggar undang-undang, ketertiban umum, dan kesusilaan.'
+                    },
+                    {
+                        name: 'Asas Konsensualisme & Kebebasan Berkontrak',
+                        desc: 'Perikatan yang bersumber dari perjanjian lahir pada saat tercapainya kesepakatan dan para pihak bebas menentukan isi maupun bentuk perjanjian dalam batas hukum.'
+                    },
+                    {
+                        name: 'Asas Pacta Sunt Servanda & Itikad Baik (Pasal 1338)',
+                        desc: 'Perjanjian yang dibuat secara sah berlaku sebagai undang-undang bagi para pihak dan harus dilaksanakan dengan itikad baik.'
+                    },
+                    {
+                        name: 'Asas Kepribadian (Pasal 1315 & 1340)',
+                        desc: 'Perjanjian pada dasarnya hanya berlaku dan mengikat bagi pihak-pihak yang membuatnya, serta tidak merugikan maupun menguntungkan pihak ketiga kecuali dalam hal tertentu seperti Pasal 1317.'
+                    }
+                ],
+                articles: [
+                    { pasal: 'Pasal 1233 KUHPerdata', uraian: 'Menetapkan bahwa tiap-tiap perikatan dilahirkan baik karena persetujuan maupun karena undang-undang.' },
+                    { pasal: 'Pasal 1234 KUHPerdata', uraian: 'Menentukan tiga wujud prestasi: memberikan sesuatu, berbuat sesuatu, dan tidak berbuat sesuatu.' },
+                    { pasal: 'Pasal 1253 – 1271 KUHPerdata', uraian: 'Mengatur perikatan bersyarat (syarat tangguh dan syarat batal) serta perikatan dengan ketetapan waktu.' },
+                    { pasal: 'Pasal 1272 – 1312 KUHPerdata', uraian: 'Mengatur perikatan alternatif, tanggung-menanggung, dapat/tidak dapat dibagi, dan perikatan dengan ancaman hukuman.' },
+                    { pasal: 'Pasal 1352 – 1359 KUHPerdata', uraian: 'Mengatur perikatan yang lahir dari undang-undang, termasuk zaakwaarneming (Pasal 1354) dan pembayaran tak terutang (Pasal 1359).' },
+                    { pasal: 'Pasal 1330, 1338 & 1340', uraian: 'Mengatur ketidakcakapan bertindak, kekuatan mengikat/itikad baik perjanjian, serta batas keberlakuan perjanjian antar-pihak.' }
+                ],
+                examHighlights: [
+                    'Membedakan perikatan (hubungan hukumnya) dan perjanjian (salah satu sumber lahirnya perikatan), serta mengklasifikasikan sumber perikatan ex contractu dan ex lege.',
+                    'Membedakan perikatan bersyarat (peristiwa belum pasti terjadi, dengan syarat tangguh vs syarat batal) dengan perikatan ketetapan waktu (peristiwa pasti terjadi, menunda pelaksanaan).',
+                    'Memahami konsep zaakwaarneming (Pasal 1354), pembayaran tak terutang (Pasal 1359), perikatan tanggung-menanggung (Pasal 1278), dan perikatan dapat/tidak dapat dibagi (Pasal 1296).'
+                ],
+                caseStudy: {
+                    title: 'Pengurusan Kepentingan Tetangga Saat Kebocoran Atap dan Pembayaran Keliru',
+                    facts: 'Nadia sedang berada di luar kota selama tiga minggu. Saat hujan deras disertai angin kencang, plafon ruang tamu rumah Nadia jebol dan air hujan menggenangi lantai kayu hingga merusak lemari buku miliknya. Tetangga sebelahnya, Farhan, tanpa diminta terlebih dahulu segera menghubungi tukang bangunan untuk menutup bagian atap yang terbuka dengan terpal dan memperbaiki kebocoran darurat senilai Rp2.200.000,- agar kerusakan tidak meluas. Pada minggu yang sama, penyedia jasa internet Nadia keliru menagih dan mendebit rekening Nadia dua kali untuk tagihan bulan yang sama sebesar Rp350.000,-. Bagaimana tinjauan perikatan atas kedua peristiwa tersebut?',
+                    analysis: [
+                        'Perbaikan darurat oleh Farhan tidak didasarkan pada perjanjian kuasa, melainkan termasuk perikatan yang lahir dari undang-undang karena perbuatan manusia yang halal, yaitu zaakwaarneming (Pasal 1354 KUHPerdata). Karena tindakan tersebut dilakukan secara sukarela, wajar, dan bermanfaat untuk mencegah kerugian yang lebih besar pada harta Nadia, Nadia berkewajiban mengganti biaya yang perlu dan berfaedah tersebut.',
+                        'Pendebitan ganda oleh penyedia jasa internet melahirkan perikatan yang lahir dari undang-undang akibat pembayaran yang tidak terutang (onverschuldigde betaling, Pasal 1359 KUHPerdata), sehingga pihak yang menerima pembayaran tanpa dasar utang wajib mengembalikannya.',
+                        'Kedua peristiwa ini menunjukkan bahwa perikatan tidak selalu lahir dari kontrak tertulis, melainkan dapat muncul demi hukum untuk menjaga keseimbangan dan keadilan harta kekayaan.'
+                    ]
+                }
+            },
+            {
+                id: 'perjanjian',
+                code: '03',
+                tabName: 'Hukum Perjanjian',
+                title: 'Hukum Perjanjian (Overeenkomst — Buku III KUHPerdata)',
+                summary: 'Pengertian dan kritik doktrinal terhadap Pasal 1313 KUHPerdata, bentuk perjanjian, empat syarat sah perjanjian (Pasal 1320), akibat hukum syarat subjektif vs objektif, asas-asas perjanjian, klausula baku, dan kontrak elektronik.',
+                keyPoints: [
+                    {
+                        title: 'Pengertian & Kritik terhadap Pasal 1313 KUHPerdata',
+                        detail: 'Pasal 1313 KUHPerdata merumuskan perjanjian sebagai suatu perbuatan dengan mana satu orang atau lebih mengikatkan dirinya terhadap satu orang lain atau lebih. Doktrin mengkritik rumusan ini karena terlalu luas (kata "perbuatan" dapat mencakup perbuatan melawan hukum atau perjanjian di luar lapangan harta kekayaan) sekaligus kurang lengkap karena seolah hanya menggambarkan perjanjian sepihak.'
+                    },
+                    {
+                        title: 'Empat Syarat Sah Perjanjian (Pasal 1320 KUHPerdata)',
+                        detail: 'Terdiri dari: (1) Sepakat mereka yang mengikatkan dirinya (bebas dari kekhilafan/dwaling, paksaan/dwang, dan penipuan/bedrog sesuai Pasal 1321); (2) Kecakapan untuk membuat suatu perikatan (Pasal 1330); (3) Suatu hal tertentu (objek jelas atau dapat ditentukan, Pasal 1333); dan (4) Suatu sebab yang halal (tidak dilarang undang-undang, kesusilaan, atau ketertiban umum, Pasal 1335–1337).'
+                    },
+                    {
+                        title: 'Akibat Hukum: Dapat Dibatalkan vs Batal Demi Hukum',
+                        detail: 'Pelanggaran terhadap syarat subjektif (sepakat dan kecakapan) membuat perjanjian dapat dimintakan pembatalan (vernietigbaar) oleh pihak yang berkepentingan; perjanjian tetap berlaku selama belum dibatalkan. Sebaliknya, pelanggaran terhadap syarat objektif (hal tertentu dan sebab yang halal) membuat perjanjian batal demi hukum (nietig van rechtswege), yakni dianggap tidak pernah ada sejak semula.'
+                    },
+                    {
+                        title: 'Asas Perjanjian, Klausula Baku & Kontrak Elektronik',
+                        detail: 'Selain kebebasan berkontrak, konsensualisme, pacta sunt servanda, itikad baik, dan kepribadian (Pasal 1315, 1317, 1340), praktik modern menekankan asas proporsionalitas untuk mengoreksi ketimpangan posisi tawar. Klausula baku dibatasi antara lain melalui Pasal 18 UU No. 8 Tahun 1999 tentang Perlindungan Konsumen, sedangkan keabsahan transaksi elektronik diakui dalam UU ITE (UU No. 11 Tahun 2008 jo. UU No. 1 Tahun 2024) selama tetap memenuhi syarat keabsahan materiil Pasal 1320.'
+                    }
+                ],
+                principles: [
+                    {
+                        name: 'Asas Konsensualisme (Pasal 1320 ke-1)',
+                        desc: 'Pada dasarnya perjanjian telah lahir sejak tercapainya kesepakatan kehendak para pihak, tanpa memerlukan formalitas tertentu kecuali diwajibkan undang-undang.'
+                    },
+                    {
+                        name: 'Asas Kebebasan Berkontrak & Pacta Sunt Servanda (Pasal 1338)',
+                        desc: 'Para pihak bebas menentukan isi dan struktur perjanjian dalam batas undang-undang, ketertiban umum, dan kesusilaan; perjanjian yang sah berlaku mengikat seperti undang-undang bagi pembuatnya.'
+                    },
+                    {
+                        name: 'Asas Itikad Baik (Pasal 1338 ayat 3) & Asas Proporsionalitas',
+                        desc: 'Perjanjian wajib dilaksanakan dengan kejujuran dan kepatutan, serta diarahkan pada pembagian hak dan kewajiban yang seimbang dan adil di seluruh fase kontrak.'
+                    },
+                    {
+                        name: 'Asas Kepribadian (Pasal 1315, 1317 & 1340)',
+                        desc: 'Perjanjian pada dasarnya hanya mengikat para pihak yang membuatnya dan tidak merugikan pihak ketiga, kecuali diperjanjikan secara khusus untuk kepentingan pihak ketiga (Pasal 1317).'
+                    }
+                ],
+                articles: [
+                    { pasal: 'Pasal 1313 KUHPerdata', uraian: 'Rumusan dasar mengenai perjanjian sebagai perbuatan mengikatkan diri satu pihak atau lebih terhadap pihak lain.' },
+                    { pasal: 'Pasal 1320 & 1321 KUHPerdata', uraian: 'Mengatur empat syarat sah perjanjian (subjektif dan objektif) serta cacat kehendak berupa kekhilafan, paksaan, dan penipuan.' },
+                    { pasal: 'Pasal 1330, 1333 & 1337', uraian: 'Mengatur pihak yang tidak cakap membuat perjanjian, kejelasan objek/hal tertentu, serta larangan sebab yang bertentangan dengan UU, kesusilaan, dan ketertiban umum.' },
+                    { pasal: 'Pasal 1338 & 1339 KUHPerdata', uraian: 'Mengatur kekuatan mengikat perjanjian, larangan penarikan sepihak tanpa dasar, pelaksanaan dengan itikad baik, serta keterikatan pada kepatutan, kebiasaan, dan undang-undang.' },
+                    { pasal: 'Pasal 1315, 1317 & 1340', uraian: 'Mengatur ruang lingkup berlakunya perjanjian antar-pihak dan pengecualian perjanjian untuk pihak ketiga.' },
+                    { pasal: 'Pasal 18 UU 8/1999 & UU ITE', uraian: 'Membatasi klausula baku/eksonerasi yang merugikan konsumen dan mengatur keabsahan dokumen/kontrak elektronik.' }
+                ],
+                examHighlights: [
+                    'Menjelaskan dua kritik utama doktrin terhadap Pasal 1313 KUHPerdata (terlalu luas dan tidak lengkap) serta membedakan perjanjian lisan/tertulis sebagai alat bukti vs syarat sah.',
+                    'Membedakan secara tegas akibat hukum pelanggaran syarat subjektif (dapat dibatalkan) dan syarat objektif (batal demi hukum) dalam Pasal 1320.',
+                    'Menganalisis klausula baku (take-it-or-leave-it), asas proporsionalitas, dan keabsahan kontrak elektronik berdasarkan Pasal 1320 KUHPerdata serta UU ITE.'
+                ],
+                caseStudy: {
+                    title: 'Kontrak Jasa Pengiriman Barang dengan Klausula Pembebasan Tanggung Jawab Mutlak',
+                    facts: 'Sebuah perusahaan jasa logistik menggunakan formulir perjanjian standar (klausula baku) yang harus disetujui pelanggan melalui centang kotak digital sebelum pemesanan diproses. Dalam salah satu klausul tercantum ketentuan bahwa perusahaan dibebaskan dari segala bentuk tanggung jawab dan ganti rugi atas kehilangan atau kerusakan barang dalam keadaan apa pun, termasuk akibat kelalaian pegawai perusahaan. Saat sebuah paket perangkat elektronik bernilai Rp18.000.000,- hilang akibat kelalaian petugas gudang, perusahaan menolak mengganti rugi dengan menunjuk klausul standar tersebut. Bagaimana analisis hukumnya?',
+                    analysis: [
+                        'Perjanjian yang menggunakan formulir standar (klausula baku) tetap berada dalam kerangka kebebasan berkontrak, namun kebebasan tersebut dibatasi oleh syarat sah perjanjian (Pasal 1320), itikad baik (Pasal 1338 ayat 3), asas proporsionalitas, serta ketentuan peraturan perundang-undangan.',
+                        'Klausul yang mengalihkan atau membebaskan pelaku usaha secara mutlak dari tanggung jawab atas kelalaiannya sendiri merupakan klausula eksonerasi yang tidak seimbang dan bertentangan dengan perlindungan konsumen (sebagaimana prinsip pembatasan klausula baku dalam Pasal 18 UU No. 8 Tahun 1999) maupun prinsip itikad baik.',
+                        'Pelaksanaan perjanjian dengan itikad baik menuntut pelaku usaha bersikap patut dan tidak menyalahgunakan posisi tawar untuk menghapus pertanggungjawaban dasar atas kesalahan sendiri.'
+                    ]
+                }
+            },
+            {
+                id: 'wanprestasi-overmacht',
+                code: '04',
+                tabName: 'Wanprestasi & Overmacht',
+                title: 'Wanprestasi dan Keadaan Memaksa (Overmacht / Force Majeure)',
+                summary: 'Pengertian, dasar hukum, empat bentuk wanprestasi, somasi, akibat hukum wanprestasi, serta pengertian, unsur, jenis, akibat hukum, dan pembuktian overmacht.',
+                keyPoints: [
+                    {
+                        title: 'Pengertian & Empat Bentuk Wanprestasi',
+                        detail: 'Wanprestasi adalah keadaan ketika debitur tidak memenuhi prestasi sebagaimana disepakati dalam perikatan karena kesalahannya. Bentuknya meliputi: (1) tidak melaksanakan prestasi sama sekali; (2) melaksanakan prestasi tetapi terlambat; (3) melaksanakan prestasi tetapi tidak sesuai/tidak sebagaimana mestinya; dan (4) melakukan sesuatu yang dilarang dalam perjanjian.'
+                    },
+                    {
+                        title: 'Somasi & Akibat Hukum Wanprestasi',
+                        detail: 'Berdasarkan Pasal 1238 KUHPerdata, debitur umumnya dinyatakan lalai melalui peringatan resmi (somasi), kecuali jika perjanjian menetapkan lewatnya waktu sebagai penentu lalai atau keadaan tertentu yang tidak memerlukan somasi. Akibat hukum wanprestasi (Pasal 1236, 1239, 1243, 1246, 1266, 1267) mencakup kewajiban mengganti biaya, kerugian, dan bunga, tuntutan pemenuhan perjanjian, atau pembatalan perjanjian disertai ganti rugi.'
+                    },
+                    {
+                        title: 'Pengertian & Tiga Unsur Overmacht',
+                        detail: 'Overmacht (force majeure) adalah keadaan yang terjadi setelah perjanjian dibuat yang menghalangi debitur memenuhi prestasi di luar kesalahan dan kendalinya. Unsur-unsurnya: (1) adanya peristiwa yang tidak terduga saat perjanjian dibuat; (2) tidak dapat dipertanggungjawabkan kepada debitur (bukan karena kesengajaan/kelalaian dan debitur belum lalai); dan (3) adanya hambatan nyata yang menghalangi pemenuhan prestasi.'
+                    },
+                    {
+                        title: 'Jenis, Akibat Hukum & Pembuktian Overmacht',
+                        detail: 'Overmacht dibedakan menurut kemungkinan pelaksanaan menjadi objektif/absolut (prestasi mustahil bagi siapa pun) dan subjektif/relatif (hambatan berat/khusus bagi debitur), serta menurut durasinya menjadi permanen dan sementara. Akibat hukumnya (Pasal 1244, 1245, 1444, 1445) adalah pembebasan debitur dari ganti rugi biaya, rugi, dan bunga, penundaan atau hapusnya kewajiban sesuai sifat hambatan, serta kewajiban pembuktian oleh pihak yang mendalilkannya (Pasal 1244 dan Pasal 1865).'
+                    }
+                ],
+                principles: [
+                    {
+                        name: 'Asas Somasi / Pernyataan Lalai (Pasal 1238)',
+                        desc: 'Debitur perlu dinyatakan lalai secara resmi terlebih dahulu agar timbul akibat hukum kelalaian, kecuali ditentukan lain oleh perjanjian atau sifat perikatannya.'
+                    },
+                    {
+                        name: 'Asas Pembebasan Ganti Rugi karena Keadaan Memaksa (Pasal 1244 & 1245)',
+                        desc: 'Debitur tidak dibebani ganti rugi biaya, rugi, dan bunga apabila tidak terpenuhinya prestasi disebabkan peristiwa tak terduga dan tidak dapat dipertanggungjawabkan kepadanya.'
+                    },
+                    {
+                        name: 'Asas Beban Pembuktian (Pasal 1244 & Pasal 1865)',
+                        desc: 'Debitur yang mengklaim overmacht wajib membuktikan peristiwa tersebut beserta hubungan sebab-akibatnya dengan tidak terpenuhinya prestasi, bukan sekadar dalil sepihak.'
+                    }
+                ],
+                articles: [
+                    { pasal: 'Pasal 1234, 1236 & 1239', uraian: 'Mengatur jenis prestasi dan kewajiban ganti rugi apabila debitur tidak memenuhi kewajiban memberikan, berbuat, atau tidak berbuat sesuatu.' },
+                    { pasal: 'Pasal 1238 KUHPerdata', uraian: 'Mengatur cara menyatakan debitur dalam keadaan lalai (somasi/akta sejenis atau lewatnya waktu yang ditentukan).' },
+                    { pasal: 'Pasal 1243 – 1246 KUHPerdata', uraian: 'Mengatur tuntutan penggantian biaya, kerugian, dan bunga akibat wanprestasi serta pembebasannya karena hal tak terduga atau keadaan memaksa.' },
+                    { pasal: 'Pasal 1266 & 1267 KUHPerdata', uraian: 'Mengatur pembatalan perjanjian timbal balik serta pilihan tuntutan kreditur (pemenuhan, pembatalan, dan/atau ganti rugi).' },
+                    { pasal: 'Pasal 1444 & 1445 KUHPerdata', uraian: 'Mengatur hapusnya perikatan apabila barang tertentu yang menjadi objek musnah, hilang, atau tidak dapat diperdagangkan di luar kesalahan debitur.' },
+                    { pasal: 'Pasal 1865 KUHPerdata', uraian: 'Menetapkan bahwa setiap orang yang mendalilkan suatu hak atau peristiwa wajib membuktikannya.' }
+                ],
+                examHighlights: [
+                    'Menguraikan empat bentuk wanprestasi dan kapan somasi diperlukan atau tidak diperlukan.',
+                    'Membedakan overmacht objektif/absolut dan subjektif/relatif serta overmacht permanen dan sementara beserta dampaknya (penundaan vs hapusnya kewajiban).',
+                    'Menjelaskan mengapa penetapan keadaan darurat/bencana (seperti kebijakan pembatasan saat pandemi berdasarkan Keppres No. 12 Tahun 2020) tidak otomatis menghapus seluruh kontrak tanpa melihat bukti kausalitas konkret pada tiap perjanjian.'
+                ],
+                caseStudy: {
+                    title: 'Pembatasan Distribusi Antarwilayah dan Keterlambatan Pengadaan Mesin Pabrik',
+                    facts: 'Sebuah perusahaan pemasok peralatan industri berjanji mengirimkan dua unit mesin pengemasan kepada pabrik pengolahan makanan paling lambat tanggal 10 Mei. Pada akhir April, pemerintah daerah memberlakukan penutupan akses dan pembatasan ketat angkutan logistik antarwilayah akibat kebijakan darurat kesehatan, sehingga truk pengangkut mesin tertahan di pos pemeriksaan resmi selama tiga minggu dan baru tiba tanggal 28 Mei. Pabrik menuntut ganti rugi keterlambatan, sedangkan pemasok menunjukkan surat keterangan pembatasan rute resmi dan riwayat pengiriman yang telah dijadwalkan sejak awal. Bagaimana analisis hukumnya?',
+                    analysis: [
+                        'Keterlambatan penyerahan mesin setelah tanggal 10 Mei memang secara faktual melewati tenggat waktu yang diperjanjikan. Namun, untuk menentukan apakah hal itu merupakan wanprestasi yang menimbulkan ganti rugi atau overmacht, harus diperiksa ada tidaknya kesalahan dan sifat hambatannya.',
+                        'Pembatasan ketat angkutan logistik oleh kebijakan darurat setelah kontrak dibuat merupakan peristiwa di luar kendali pemasok dan tidak dapat diduga secara wajar saat kontrak disepakati, serta didukung bukti hambatan nyata terhadap rute pengiriman.',
+                        'Berdasarkan Pasal 1244 dan Pasal 1245 KUHPerdata, karena keterlambatan disebabkan oleh keadaan memaksa yang bersifat sementara dan dapat dibuktikan oleh debitur (Pasal 1865), debitur tidak diwajibkan membayar ganti rugi biaya, kerugian, dan bunga atas keterlambatan tersebut.'
+                    ]
+                }
+            },
+            {
+                id: 'pmh',
+                code: '05',
+                tabName: 'PMH (Pasal 1365)',
+                title: 'Perbuatan Melawan Hukum / PMH (Onrechtmatige Daad)',
+                summary: 'Pengertian dan dasar hukum Pasal 1365 KUHPerdata, pergeseran penafsiran dari sempit ke luas (Lindenbaum v. Cohen 1919), lima unsur kumulatif PMH, tanggung jawab atas orang lain/benda, akibat hukum, dan perbedaan dengan wanprestasi.',
+                keyPoints: [
+                    {
+                        title: 'Pengertian & Dasar Hukum PMH',
+                        detail: 'Berdasarkan Pasal 1365 KUHPerdata, tiap perbuatan melanggar hukum yang membawa kerugian kepada orang lain mewajibkan orang yang karena salahnya menerbitkan kerugian itu untuk mengganti kerugian tersebut. Dalam sistematika KUHPerdata (Pasal 1352 dan 1353), PMH merupakan perikatan yang lahir dari undang-undang karena perbuatan manusia yang melanggar hukum.'
+                    },
+                    {
+                        title: 'Perkembangan Penafsiran: Sempit ke Luas (Lindenbaum v. Cohen 1919)',
+                        detail: 'Semula PMH ditafsirkan secara sempit (hanya melanggar undang-undang atau hak subjektif menurut undang-undang, seperti tercermin dalam perkara Singernaaimachine 1905). Melalui Putusan Hoge Raad 31 Januari 1919 (Lindenbaum v. Cohen), makna melawan hukum diperluas meliputi: (a) melanggar hak subjektif orang lain; (b) bertentangan dengan kewajiban hukum pelaku; (c) bertentangan dengan kesusilaan; atau (d) bertentangan dengan kepatutan, ketelitian, dan kehati-hatian dalam pergaulan masyarakat. Di Indonesia, perkembangan ini juga terlihat dalam yurisprudensi MA (misalnya Putusan No. 558 K/Sip/1971) serta peralihan kewenangan sengketa perbuatan melanggar hukum oleh badan/pejabat pemerintahan (onrechtmatige overheidsdaad) ke PTUN berdasarkan UU No. 30 Tahun 2014 dan PERMA No. 2 Tahun 2019.'
+                    },
+                    {
+                        title: 'Lima Unsur Kumulatif PMH & Tanggung Jawab Pasal 1367–1369',
+                        detail: 'Lima unsur kumulatif PMH: (1) adanya perbuatan (aktif atau pasif); (2) perbuatan melawan hukum (empat kriteria); (3) kesalahan (kesengajaan atau kelalaian/kurang hati-hati, Pasal 1366); (4) kerugian (materiil maupun immateriil); dan (5) hubungan kausalitas antara perbuatan dan kerugian. Selain perbuatan sendiri (Pasal 1365–1366), KUHPerdata mengatur tanggung jawab atas orang/barang dalam pengawasan: orang tua/wali, majikan terhadap bawahan, guru, dan kepala tukang (Pasal 1367), pemilik hewan (Pasal 1368), serta pemilik gedung yang ambruk (Pasal 1369).'
+                    },
+                    {
+                        title: 'Akibat Hukum & Perbedaan dengan Wanprestasi',
+                        detail: 'Akibat hukum PMH adalah kewajiban mengganti kerugian materiil (kerugian nyata/damnum emergens dan keuntungan yang hilang/lucrum cessans) maupun immateriil, serta pemulihan keadaan semula atau larangan mengulangi perbuatan bila dimohonkan dan patut (lihat pula Pasal 1370–1372). Berbeda dengan wanprestasi yang bersumber dari perjanjian dan umumnya mensyaratkan somasi dengan ganti rugi biaya/rugi/bunga (Pasal 1243, 1246), PMH bersumber dari undang-undang tanpa perlu perjanjian maupun somasi terlebih dahulu.'
+                    }
+                ],
+                principles: [
+                    {
+                        name: 'Asas Pertanggungjawaban karena Kesalahan (Pasal 1365 & 1366)',
+                        desc: 'Pelaku diwajibkan mengganti kerugian apabila kerugian tersebut timbul karena kesalahannya, baik berupa kesengajaan maupun kelalaian atau kurang hati-hati.'
+                    },
+                    {
+                        name: 'Asas Kepatutan & Kehati-hatian dalam Pergaulan Masyarakat',
+                        desc: 'Setiap orang wajib bertindak cermat dan patut agar tidak merugikan kepentingan sah orang lain meskipun tidak ada larangan tertulis secara khusus.'
+                    },
+                    {
+                        name: 'Asas Tanggung Jawab Pengawasan / Vicarious Liability (Pasal 1367–1369)',
+                        desc: 'Seseorang dapat dimintai pertanggungjawaban atas kerugian yang ditimbulkan oleh pihak yang berada di bawah tanggungannya atau benda yang berada dalam pengawasannya.'
+                    }
+                ],
+                articles: [
+                    { pasal: 'Pasal 1352, 1353 & 1365', uraian: 'Menempatkan PMH sebagai perikatan dari undang-undang karena perbuatan manusia dan menetapkan kewajiban ganti rugi bagi pelaku yang bersalah.' },
+                    { pasal: 'Pasal 1366 KUHPerdata', uraian: 'Menegaskan tanggung jawab atas kerugian yang disebabkan oleh kelalaian atau kurang hati-hati.' },
+                    { pasal: 'Pasal 1367, 1368 & 1369', uraian: 'Mengatur tanggung jawab atas perbuatan orang lain/bawahan/anak di bawah umur, pemilik hewan, dan pemilik gedung yang roboh.' },
+                    { pasal: 'Pasal 1370 – 1372 KUHPerdata', uraian: 'Mengatur ketentuan khusus ganti rugi akibat kematian, luka/cacat anggota badan, dan penghinaan.' },
+                    { pasal: 'UU 30/2014 & PERMA 2/2019', uraian: 'Mengatur kewenangan Peradilan Tata Usaha Negara dalam memeriksa sengketa perbuatan melanggar hukum oleh badan dan/atau pejabat pemerintahan.' }
+                ],
+                examHighlights: [
+                    'Menjelaskan pergeseran penafsiran melawan hukum dari ajaran sempit ke ajaran luas berdasarkan Arrest Lindenbaum v. Cohen (31 Januari 1919) dan empat kriterianya.',
+                    'Menguraikan lima unsur kumulatif PMH dan teori hubungan kausalitas (conditio sine qua non, adequate veroorzaking, dan toerekening naar redelijkheid).',
+                    'Membedakan secara sistematis Wanprestasi dan PMH (sumber hubungan, dasar pasal, somasi, jenis ganti rugi, dan beban pembuktian).'
+                ],
+                caseStudy: {
+                    title: 'Kebocoran Limbah Minyak Bengkel ke Saluran Air dan Pekarangan Tetangga',
+                    facts: 'Sebuah bengkel servis kendaraan bermotor di kawasan permukiman membuang sisa oli bekas dan limbah pencucian mesin ke saluran pembuangan terbuka tanpa instalasi penangkap minyak. Limbah tersebut meluap saat hujan dan mengalir masuk ke pekarangan serta sumur resapan rumah di sebelahnya, sehingga merusak tanaman hias, mencemari air sumur, dan menimbulkan bau menyengat yang mengganggu penghuni rumah. Antara pemilik bengkel dan pemilik rumah tetangga tidak pernah ada perjanjian apa pun. Bagaimana tinjauan PMH atas kasus ini?',
+                    analysis: [
+                        'Tidak terdapat hubungan kontraktual antara pemilik bengkel dan pemilik rumah yang dirugikan, sehingga persoalan ini ditinjau berdasarkan ketentuan Perbuatan Melawan Hukum (Pasal 1365 dan Pasal 1366 KUHPerdata).',
+                        'Kelima unsur PMH terpenuhi secara kumulatif: (1) perbuatan aktif membuang limbah tanpa pengolahan yang memadai serta kelalaian dalam pengawasan; (2) melawan hukum karena bertentangan dengan kewajiban hukum pengelolaan limbah dan melanggar asas kepatutan serta kehati-hatian terhadap hak/barang orang lain; (3) adanya kesalahan/kelalaian pelaku; (4) kerugian materiil (kerusakan tanaman, biaya pembersihan/pemulihan air) dan kerugian immateriil (gangguan kenyamanan hidup); serta (5) hubungan kausalitas langsung antara pembuangan limbah dan kerusakan di pekarangan tetangga.',
+                        'Pelaku dapat dimintai pertanggungjawaban untuk mengganti kerugian yang timbul serta melakukan tindakan pemulihan atau penghentian perbuatan yang merugikan tersebut.'
+                    ]
+                }
+            },
+            {
+                id: 'berakhir-perikatan',
+                code: '06',
+                tabName: 'Berakhirnya Perikatan',
+                title: 'Sebab-Sebab Berakhirnya Perikatan (Pasal 1381 KUHPerdata)',
+                summary: 'Sepuluh cara hapusnya perikatan menurut Pasal 1381 KUHPerdata, mulai dari pembayaran hingga lewat waktu (daluwarsa), beserta mekanisme dan akibat hukum masing-masing.',
+                keyPoints: [
+                    {
+                        title: 'Pembayaran & Penawaran Pembayaran Tunai Diikuti Penyimpanan',
+                        detail: 'Pembayaran adalah pemenuhan prestasi oleh debitur sesuai kesepakatan (baik berupa uang, penyerahan barang, maupun pelaksanaan perbuatan tertentu). Apabila debitur hendak membayar tetapi kreditur menolak menerimanya secara patut atau berhalangan, debitur dapat menempuh penawaran pembayaran tunai diikuti penyimpanan/penitipan (konsinyasi) sesuai hukum agar perikatan hapus dan debitur tidak dianggap lalai.'
+                    },
+                    {
+                        title: 'Novasi, Kompensasi, Konfusi & Pembebasan Utang',
+                        detail: 'Pembaruan utang (novasi) menggantikan perikatan lama dengan perikatan baru. Perjumpaan utang (kompensasi) terjadi ketika dua pihak saling berutang dan piutang sehingga saling menghapus sampai jumlah yang sama. Percampuran utang (konfusi) terjadi saat kedudukan kreditur dan debitur menyatu pada satu orang (misalnya karena pewarisan). Pembebasan utang terjadi ketika kreditur secara sukarela melepaskan hak tagihnya.'
+                    },
+                    {
+                        title: 'Musnahnya Barang Terutang, Kebatalan/Pembatalan & Syarat Batal',
+                        detail: 'Perikatan dapat hapus apabila barang tertentu yang menjadi objek prestasi musnah, hilang, atau tidak dapat diperdagangkan lagi di luar kesalahan debitur sebelum ia lalai. Perikatan juga dapat berakhir karena kebatalan atau pembatalan (misalnya akibat cacat kehendak atau ketidakcakapan) maupun karena terpenuhinya peristiwa yang ditetapkan sebagai syarat batal.'
+                    },
+                    {
+                        title: 'Lewat Waktu (Daluwarsa)',
+                        detail: 'Daluwarsa merupakan lewatnya jangka waktu yang ditetapkan undang-undang yang menimbulkan akibat hukum terhadap hak untuk menuntut pemenuhan perikatan atau mempertahankan hak, dengan memperhatikan ketentuan penangguhan maupun pemutusan daluwarsa.'
+                    }
+                ],
+                principles: [
+                    {
+                        name: 'Asas Pemenuhan Prestasi & Kepastian Berakhirnya Kewajiban',
+                        desc: 'Perikatan tidak berlangsung selamanya; hubungan hukum berakhir apabila prestasi telah dipenuhi atau terjadi peristiwa hukum yang diakui undang-undang sebagai penghapus perikatan.'
+                    },
+                    {
+                        name: 'Asas Itikad Baik dalam Penyelesaian Kewajiban (Konsinyasi & Pembebasan)',
+                        desc: 'Debitur yang beritikad baik dilindungi ketika kreditur menolak pembayaran secara tidak patut, dan kreditur berhak melepaskan hak tagihnya secara sukarela.'
+                    },
+                    {
+                        name: 'Asas Ketegasan Kehendak dalam Novasi & Pembebasan',
+                        desc: 'Penggantian utang lama dengan utang baru (novasi) maupun pelepasan utang harus jelas dan memenuhi syarat hukum agar tidak menimbulkan sengketa.'
+                    }
+                ],
+                articles: [
+                    { pasal: 'Pasal 1381 KUHPerdata', uraian: 'Menetapkan sepuluh sebab hapusnya perikatan: (1) pembayaran; (2) penawaran pembayaran tunai diikuti penyimpanan; (3) pembaruan utang; (4) perjumpaan utang; (5) percampuran utang; (6) pembebasan utang; (7) musnahnya barang yang terutang; (8) kebatalan/pembatalan; (9) berlakunya suatu syarat batal; dan (10) lewat waktu.' },
+                    { pasal: 'Pasal 1444 KUHPerdata', uraian: 'Mengatur hapusnya perikatan akibat musnah, hilang, atau tidak dapat diperdagangkannya barang tertentu yang terutang di luar kesalahan debitur.' }
+                ],
+                examHighlights: [
+                    'Menyebutkan dan menjelaskan seluruh 10 sebab hapusnya perikatan menurut Pasal 1381 KUHPerdata secara runtut.',
+                    'Membedakan kompensasi (saling memperhitungkan utang-piutang timbal balik), konfusi (menyatu kedudukan kreditur dan debitur pada satu orang), dan novasi (mengganti perikatan lama dengan perikatan baru).',
+                    'Membedakan pembatalan perjanjian (karena pelanggaran syarat subjektif) dengan berlakunya syarat batal yang telah disepakati sejak awal.'
+                ],
+                caseStudy: {
+                    title: 'Utang-Piutang Timbal Balik Dua Rekanan Usaha dan Penolakan Pembayaran',
+                    facts: 'PT Karya Mandiri memiliki tagihan yang telah jatuh tempo kepada CV Mitra Jaya sebesar Rp25.000.000,- atas pengiriman bahan baku. Pada saat yang sama, PT Karya Mandiri juga memiliki utang yang telah jatuh tempo kepada CV Mitra Jaya sebesar Rp15.000.000,- atas jasa perawatan kendaraan operasional. Ketika PT Karya Mandiri hendak melunasi selisihnya sebesar Rp10.000.000,- secara tunai, direktur CV Mitra Jaya menolak menerimanya karena ingin menuntut nilai penuh Rp25.000.000,- terlebih dahulu. Bagaimana tinjauan hapusnya perikatan dalam kasus ini?',
+                    analysis: [
+                        'Kedua pihak saling memiliki kedudukan sebagai kreditur sekaligus debitur atas utang-piutang yang sama-sama telah jatuh tempo dan dapat diperhitungkan, sehingga terjadi perjumpaan utang (kompensasi) sebagaimana diatur dalam Pasal 1381 KUHPerdata.',
+                        'Melalui kompensasi, kewajiban saling menghapus sampai pada jumlah yang sama (Rp15.000.000,-), sehingga sisa kewajiban PT Karya Mandiri kepada CV Mitra Jaya tinggal Rp10.000.000,-.',
+                        'Apabila CV Mitra Jaya tetap menolak pembayaran yang sah dan patut atas sisa kewajiban tersebut, PT Karya Mandiri dapat menempuh prosedur penawaran pembayaran tunai diikuti penyimpanan/penitipan sesuai ketentuan hukum agar perikatan lunas dan tidak timbul wanprestasi.'
+                    ]
+                }
+            },
+            {
+                id: 'waris',
+                code: '07',
+                tabName: 'Hukum Waris',
+                title: 'Sistem Pewarisan dalam KUHPerdata (Buku II KUHPerdata)',
+                summary: 'Pengertian dan dasar hukum pewarisan, asas-asas kewarisan, empat golongan ahli waris, mekanisme ab intestato dan testamentair, sikap ahli waris, pergantian tempat (plaatsvervulling), legitime portie, serta problematika pembagian waris.',
+                keyPoints: [
+                    {
+                        title: 'Pengertian, Asas & Empat Golongan Ahli Waris',
+                        detail: 'Hukum waris perdata mengatur peralihan harta kekayaan beserta hak dan kewajiban pewaris setelah meninggal dunia (Pasal 830 KUHPerdata). Asas-asasnya meliputi asas kematian, individual, bilateral, saisine (Pasal 833: peralihan hak karena hukum), dan kebebasan berwasiat terbatas. Berdasarkan Pasal 832 dan ketentuan golongannya, ahli waris ab intestato terbagi dalam empat golongan (Golongan I: suami/istri yang hidup terlama dan anak beserta keturunannya; Golongan II: orang tua dan saudara kandung/keturunannya; Golongan III: keluarga garis lurus ke atas; Golongan IV: keluarga sedarah garis menyimpang sampai derajat ke-6), di mana golongan lebih dekat menutup golongan yang lebih jauh.'
+                    },
+                    {
+                        title: 'Mekanisme Pewarisan & Sikap Ahli Waris',
+                        detail: 'Pewarisan dapat berlangsung berdasarkan undang-undang (ab intestato) maupun berdasarkan surat wasiat (testamentair, Pasal 874). Terhadap warisan, ahli waris dapat menentukan sikap: (1) menerima secara murni (menerima harta sekaligus tanggung jawab atas utang pewaris); (2) menerima secara beneficiair (dengan hak istimewa pencatatan harta peninggalan agar tanggung jawab utang tidak melampaui harta warisan); atau (3) menolak warisan (Pasal 1045 dan Pasal 1057–1065).'
+                    },
+                    {
+                        title: 'Pergantian Tempat (Plaatsvervulling) & Legitime Portie',
+                        detail: 'Pergantian tempat (Pasal 841 dst.) memungkinkan keturunan menggantikan kedudukan ahli waris yang seharusnya mewaris tetapi telah meninggal lebih dulu atau tidak berhak/menolak sesuai syarat undang-undang. Legitime portie (bagian mutlak, Pasal 913) adalah bagian tertentu dari harta peninggalan yang wajib diberikan kepada ahli waris legitimaris dan tidak dapat dihapuskan melalui hibah maupun surat wasiat.'
+                    },
+                    {
+                        title: 'Pembagian & Problematika Sengketa Waris',
+                        detail: 'Pembagian warisan dapat dilakukan melalui kesepakatan para ahli waris atau melalui pengadilan jika terjadi sengketa. Kendala umum dalam praktik meliputi ketidakjelasan status harta (harta pribadi vs harta bersama/bawaan), pelanggaran legitime portie dalam wasiat, penguasaan sepihak atas harta yang belum dibagi, serta persoalan administratif/keterangan waris.'
+                    }
+                ],
+                principles: [
+                    {
+                        name: 'Asas Kematian (Pasal 830 KUHPerdata)',
+                        desc: 'Pewarisan hanya berlangsung karena kematian; selama pewaris masih hidup, tidak ada pewarisan.'
+                    },
+                    {
+                        name: 'Asas Saisine (Pasal 833 KUHPerdata)',
+                        desc: 'Ahli waris memperoleh hak atas barang, hak, dan piutang pewaris secara otomatis karena hukum pada saat pewaris meninggal dunia.'
+                    },
+                    {
+                        name: 'Asas Individual, Bilateral & Perlindungan Bagian Mutlak (Pasal 913)',
+                        desc: 'Warisan dibagikan secara individual dari garis ayah dan ibu, sementara kebebasan berwasiat dibatasi oleh hak mutlak (legitime portie) ahli waris legitimaris.'
+                    }
+                ],
+                articles: [
+                    { pasal: 'Pasal 830, 832 & 833', uraian: 'Mengatur saat terjadinya pewarisan (kematian), pihak yang berhak menjadi ahli waris, dan peralihan hak karena hukum (saisine).' },
+                    { pasal: 'Pasal 841 dst. KUHPerdata', uraian: 'Mengatur mekanisme penggantian tempat (plaatsvervulling) dalam pewarisan.' },
+                    { pasal: 'Pasal 874 & 913 KUHPerdata', uraian: 'Mengatur pewarisan berdasarkan surat wasiat (testamentair) dan pembatasannya melalui legitime portie (bagian mutlak).' },
+                    { pasal: 'Pasal 1045 & 1057 – 1065', uraian: 'Mengatur hak untuk tidak diwajibkan menerima warisan serta tata cara dan akibat penolakan warisan.' }
+                ],
+                examHighlights: [
+                    'Mengurutkan empat golongan ahli waris ab intestato dan menjelaskan prinsip golongan lebih dekat mengesampingkan golongan lebih jauh.',
+                    'Membedakan tiga sikap ahli waris: penerimaan murni, penerimaan beneficiair (dengan hak pencatatan harta), dan penolakan warisan.',
+                    'Menjelaskan fungsi legitime portie (Pasal 913) sebagai pembatas surat wasiat dan penyelesaian sengketa waris melalui kesepakatan atau pengadilan.'
+                ],
+                caseStudy: {
+                    title: 'Surat Wasiat yang Menghabiskan Harta dan Keberatan Ahli Waris Garis Lurus',
+                    facts: 'Seorang pewaris meninggal dunia dengan meninggalkan harta bersih senilai Rp900.000.000,- dan dua orang anak kandung (Rina dan Dimas), tanpa meninggalkan surat keterangan lain selain sebuah akta wasiat yang menetapkan seluruh harta warisan diberikan kepada sebuah lembaga sosial. Rina dan Dimas keberatan karena merasa hak mereka sebagai anak kandung diabaikan, sementara pengurus lembaga sosial berpendapat wasiat harus dijalankan sepenuhnya karena merupakan kehendak terakhir pewaris. Bagaimana penyelesaiannya menurut KUHPerdata?',
+                    analysis: [
+                        'Rina dan Dimas merupakan ahli waris Golongan I sekaligus ahli waris garis lurus ke bawah (legitimaris) yang dilindungi hak bagian mutlaknya (legitime portie) berdasarkan Pasal 913 KUHPerdata.',
+                        'Meskipun Pasal 874 KUHPerdata mengakui pewarisan berdasarkan surat wasiat, kebebasan pewaris tidak bersifat mutlak dan tidak boleh menghapus atau melanggar legitime portie.',
+                        'Apabila pembagian warisan tidak dapat disepakati secara musyawarah oleh para pihak, sengketa dapat diajukan ke pengadilan untuk melindungi bagian mutlak ahli waris yang berhak serta menentukan pembagian harta peninggalan sesuai ketentuan hukum.'
+                    ]
+                }
+            },
+            {
+                id: 'sengketa',
+                code: '08',
+                tabName: 'Penyelesaian Sengketa',
+                title: 'Penyelesaian Sengketa Perdata (Litigasi & Non-Litigasi)',
+                summary: 'Mekanisme penyelesaian sengketa perdata melalui jalur litigasi di pengadilan dan jalur non-litigasi (negosiasi, mediasi, konsiliasi, arbitrase), faktor penentu pemilihan jalur, serta studi kasus kontrak kerja.',
+                keyPoints: [
+                    {
+                        title: 'Jalur Litigasi (Pengadilan Negeri)',
+                        detail: 'Penyelesaian sengketa melalui lembaga peradilan (umumnya Pengadilan Negeri) dengan tahapan meliputi pengajuan gugatan, pemanggilan para pihak, upaya mediasi, pemeriksaan perkara, pembuktian, kesimpulan, dan putusan hakim (serta upaya hukum atau eksekusi bila diperlukan). Kelebihannya terdapat putusan berkekuatan hukum yang dapat dieksekusi, sedangkan kelemahannya antara lain proses relatif panjang, biaya dapat meningkat, dan berpotensi merenggangkan hubungan para pihak.'
+                    },
+                    {
+                        title: 'Jalur Non-Litigasi (UU No. 30 Tahun 1999) & Mediasi di Pengadilan (PERMA 1/2016)',
+                        detail: 'Penyelesaian di luar pengadilan melalui perundingan atau bantuan pihak ketiga meliputi negosiasi (perundingan langsung), mediasi (bantuan mediator netral tanpa memaksa keputusan), konsiliasi (konsiliator dapat memberi usulan solusi), dan arbitrase (arbiter/majelis arbitrase berdasarkan perjanjian arbitrase tertulis yang putusannya bersifat final dan mengikat sesuai UU No. 30 Tahun 1999). Selain itu, berdasarkan PERMA No. 1 Tahun 2016, sengketa perdata di pengadilan pada prinsipnya wajib menempuh mediasi terlebih dahulu.'
+                    },
+                    {
+                        title: 'Faktor Penentu Pemilihan Jalur Penyelesaian Sengketa',
+                        detail: 'Pemilihan litigasi atau non-litigasi mempertimbangkan: (1) jenis dan karakteristik sengketa; (2) kesepakatan dan itikad baik para pihak; (3) waktu dan biaya penyelesaian; (4) kepastian dan kekuatan hukum hasil penyelesaian; serta (5) kebutuhan terhadap putusan yang mengikat.'
+                    },
+                    {
+                        title: 'Penerapan dalam Kontrak Kerja & Wanprestasi (Studi Kasus Jefri Nichol – Falcon Pictures)',
+                        detail: 'Dalam kontrak kerja sama pembuatan empat film (Dear Nathan: Hello Salma, Ellyas Pical, Bebas, dan Habibie & Ainun) pada tahun 2018 antara rumah produksi Falcon Pictures dan aktor Jefri Nichol (yang saat itu berusia 19 tahun dan diwakili melalui kuasa ibu kepada manajer Baetz Management), timbul sengketa karena kewajiban membintangi keempat film tidak terselesaikan serta muncul dugaan keterlibatan pada proyek film di luar rumah produksi yang melanggar klausul eksklusivitas dan itikad baik. Setelah somasi dan mediasi di Pengadilan Negeri Jakarta Selatan tidak mencapai kesepakatan sesuai PERMA No. 1 Tahun 2016, perkara berlanjut ke pemeriksaan litigasi dan diputus dengan ganti rugi sebesar Rp4.200.000.000,-.'
+                    }
+                ],
+                principles: [
+                    {
+                        name: 'Asas Kesepakatan & Itikad Baik dalam Penyelesaian Sengketa',
+                        desc: 'Mekanisme non-litigasi bertumpu pada kesediaan dan itikad baik para pihak untuk berunding serta mematuhi kesepakatan yang dicapai.'
+                    },
+                    {
+                        name: 'Asas Kewajiban Menempuh Mediasi (PERMA No. 1 Tahun 2016)',
+                        desc: 'Perkara perdata yang masuk ke pengadilan wajib terlebih dahulu diupayakan penyelesaiannya melalui mediasi, kecuali perkara yang dikecualikan peraturan.'
+                    },
+                    {
+                        name: 'Asas Finalitas Putusan Arbitrase (UU No. 30 Tahun 1999)',
+                        desc: 'Putusan arbitrase yang didasarkan pada kesepakatan arbitrase tertulis bersifat final dan mengikat para pihak.'
+                    }
+                ],
+                articles: [
+                    { pasal: 'Pasal 1239, 1243 & 1266', uraian: 'Dasar tuntutan ganti rugi (biaya, kerugian, dan bunga) serta pembatalan perjanjian akibat wanprestasi.' },
+                    { pasal: 'UU No. 30 Tahun 1999', uraian: 'Mengatur Arbitrase dan Alternatif Penyelesaian Sengketa (negosiasi, mediasi, konsiliasi, penilaian ahli, dan arbitrase).' },
+                    { pasal: 'PERMA No. 1 Tahun 2016', uraian: 'Mengatur Prosedur Mediasi di Pengadilan sebagai tahapan wajib sebelum pemeriksaan pokok perkara perdata dilanjutkan.' }
+                ],
+                examHighlights: [
+                    'Membedakan karakteristik, kelebihan, dan kelemahan litigasi vs non-litigasi (negosiasi, mediasi, konsiliasi, dan arbitrase).',
+                    'Menjelaskan lima faktor utama dalam menentukan jalur penyelesaian sengketa dan kedudukan mediasi dalam PERMA No. 1 Tahun 2016.',
+                    'Menganalisis wanprestasi atas kewajiban berbuat sesuatu dan pelanggaran klausul eksklusivitas dalam kontrak kerja sama produksi film (studi kasus Jefri Nichol dan Falcon Pictures).'
+                ],
+                caseStudy: {
+                    title: 'Sengketa Kontrak Kerja Sama Empat Film dan Klausul Eksklusivitas (Falcon Pictures – Jefri Nichol)',
+                    facts: 'Pada tahun 2018 terjalin kontrak kerja sama antara rumah produksi Falcon Pictures dan aktor Jefri Nichol untuk membintangi empat judul film (Dear Nathan: Hello Salma, Ellyas Pical, Bebas, dan Habibie & Ainun). Pada saat itu aktor berusia 19 tahun sehingga pengurusan kontrak dan honorarium dikuasakan oleh ibunya kepada manajer (Achmad Baidowi / Baetz Management). Kontrak memuat larangan terlibat dalam proyek film di luar Falcon Pictures sebelum keempat film tersebut diselesaikan (klausul eksklusivitas). Dalam perkembangannya, keempat film tersebut tidak terselesaikan sebagaimana diperjanjikan dan muncul dugaan keterlibatan pada proyek film lain. Upaya somasi sebanyak tiga kali serta proses mediasi di Pengadilan Negeri Jakarta Selatan tidak membuahkan kesepakatan.',
+                    analysis: [
+                        'Kewajiban membintangi empat film termasuk prestasi untuk berbuat sesuatu (Pasal 1234 dan Pasal 1239 KUHPerdata), sedangkan keterlibatan dalam proyek lain saat terikat kontrak melanggar klausul eksklusivitas dan prinsip itikad baik dalam pelaksanaan kontrak.',
+                        'Tidak terpenuhinya kewajiban utama dan pelanggaran klausul eksklusivitas merupakan bentuk wanprestasi yang menimbulkan kerugian bagi rumah produksi (biaya produksi, waktu, serta kepentingan usaha), sehingga membuka hak menuntut ganti rugi (Pasal 1243) maupun pemutusan perjanjian (Pasal 1266 KUHPerdata).',
+                        'Setelah tiga kali somasi tidak dipenuhi dan mediasi di Pengadilan Negeri Jakarta Selatan gagal mencapai kesepakatan sesuai PERMA No. 1 Tahun 2016, perkara diperiksa di persidangan hingga putusan Pengadilan Negeri Jakarta Selatan menghukum tergugat membayar ganti rugi sebesar Rp4.200.000.000,- kepada pihak penggugat.'
+                    ]
+                }
+            }
+        ];
+
+        // =====================================================================
+        // STATE APLIKASI
+        // =====================================================================
+        let currentTabId = modulesData[0].id; // 'benda'..'sengketa' atau 'perbandingan'
+        let pageTurnDirection = 'next'; // 'next' | 'prev'
+        const readModules = new Set();
+
+        // Elemen DOM utama
+        const welcomeGate = document.getElementById('welcomeGate');
+        const mainWorkspace = document.getElementById('mainWorkspace');
+        const openAppBtn = document.getElementById('openAppBtn');
+        const backToWelcomeBtn = document.getElementById('backToWelcomeBtn');
+        const moduleTabsBar = document.getElementById('moduleTabsBar');
+        const contentStage = document.getElementById('contentStage');
+        const readCountText = document.getElementById('readCountText');
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const searchResultsBox = document.getElementById('searchResultsBox');
+        const searchKeywordLabel = document.getElementById('searchKeywordLabel');
+        const searchResultsGrid = document.getElementById('searchResultsGrid');
+        const closeSearchBoxBtn = document.getElementById('closeSearchBoxBtn');
+
+        // =====================================================================
+        // NAVIGASI LAYAR SAPAAN <-> BUKU CATATAN UTAMA
+        // =====================================================================
+        openAppBtn.addEventListener('click', () => {
+            welcomeGate.classList.add('hidden');
+            mainWorkspace.classList.remove('hidden');
+            mainWorkspace.classList.add('page-flip-enter');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        backToWelcomeBtn.addEventListener('click', () => {
+            mainWorkspace.classList.add('hidden');
+            welcomeGate.classList.remove('hidden');
+            welcomeGate.classList.add('page-flip-enter');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // =====================================================================
+        // RENDER TAB PEMBATAS BAB BUKU
+        // =====================================================================
+        function renderTabs() {
+            let tabsHtml = '';
+
+            modulesData.forEach((mod) => {
+                const active = currentTabId === mod.id;
+                const isRead = readModules.has(mod.id);
+                tabsHtml += `
+                    <button
+                        type="button"
+                        onclick="selectModuleTab('${mod.id}')"
+                        class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-t-2xl rounded-b-xl text-sm sm:text-base font-bold border transition cursor-pointer
+                        ${active
+                            ? 'bg-slatebook-700 text-cyansoft-100 border-slatebook-800 shadow-md -translate-y-0.5'
+                            : 'bg-kraft-50/90 text-slatebook-900 border-kraft-400 hover:bg-cyansoft-50 hover:border-cyansoft-400'}"
+                    >
+                        <span class="font-mono text-[11px] px-1.5 py-0.5 rounded-md ${active ? 'bg-cyansoft-500/30 text-cyansoft-100' : 'bg-kraft-200 text-slatebook-800'}">
+                            ${mod.code}
+                        </span>
+                        <span>${mod.tabName}</span>
+                        <span data-tab-check="${mod.id}" class="text-xs font-black ${active ? 'text-cyansoft-200' : 'text-cyansoft-600'} ${isRead ? '' : 'hidden'}">✓</span>
+                    </button>
+                `;
+            });
+
+            const compareActive = currentTabId === 'perbandingan';
+            tabsHtml += `
+                <button
+                    type="button"
+                    onclick="selectModuleTab('perbandingan')"
+                    class="shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-t-2xl rounded-b-xl text-sm sm:text-base font-bold border transition cursor-pointer
+                    ${compareActive
+                        ? 'bg-cyansoft-700 text-white border-cyansoft-700 shadow-md -translate-y-0.5'
+                        : 'bg-cyansoft-50 text-cyansoft-700 border-cyansoft-300 hover:bg-cyansoft-100'}"
+                >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                    <span>Tabel Ringkas</span>
+                </button>
+            `;
+
+            moduleTabsBar.innerHTML = tabsHtml;
+        }
+
+        function selectModuleTab(tabId, direction = null) {
+            if (direction) {
+                pageTurnDirection = direction;
+            } else {
+                const order = [...modulesData.map((m) => m.id), 'perbandingan'];
+                const oldIdx = order.indexOf(currentTabId);
+                const newIdx = order.indexOf(tabId);
+                pageTurnDirection = newIdx >= oldIdx ? 'next' : 'prev';
+            }
+            currentTabId = tabId;
+            renderTabs();
+            renderStage();
+        }
+
+        // =====================================================================
+        // RENDER HALAMAN BUKU / TABEL RINGKAS (SEMUA MATERI LANGSUNG TAMPIL)
+        // =====================================================================
+        function renderStage() {
+            const turnClass = pageTurnDirection === 'prev' ? 'book-turn-prev' : 'book-turn-next';
+            contentStage.classList.remove('page-flip-enter', 'book-turn-next', 'book-turn-prev');
+            void contentStage.offsetWidth;
+            contentStage.classList.add(turnClass);
+
+            if (currentTabId === 'perbandingan') {
+                renderComparisonStage();
+                return;
+            }
+
+            const mod = modulesData.find((m) => m.id === currentTabId) || modulesData[0];
+            const isRead = readModules.has(mod.id);
+
+            const currentIndex = modulesData.findIndex((m) => m.id === mod.id);
+            const prevMod = currentIndex > 0 ? modulesData[currentIndex - 1] : null;
+            const nextMod = currentIndex < modulesData.length - 1 ? modulesData[currentIndex + 1] : null;
+            const nextTargetId = nextMod ? nextMod.id : 'perbandingan';
+
+            contentStage.innerHTML = `
+                <!-- Lembar Utama Bab -->
+                <article class="kraft-card rounded-2xl p-6 sm:p-8 border-kraft-400">
+                    <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 border-b border-kraft-400/70">
+                        <div>
+                            <div class="font-mono text-xs font-bold text-cyansoft-700 uppercase tracking-wider mb-1">
+                                HALAMAN BAB ${mod.code}
+                            </div>
+                            <h3 class="font-script text-3xl sm:text-4xl font-bold text-slatebook-900">
+                                ${mod.title}
+                            </h3>
+                            <p class="text-kraft-900 text-base sm:text-lg mt-2 leading-relaxed">
+                                ${mod.summary}
+                            </p>
+                        </div>
+                        <button
+                            id="readToggleBtn-${mod.id}"
+                            type="button"
+                            onclick="toggleReadStatus('${mod.id}')"
+                            class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border transition cursor-pointer
+                            ${isRead
+                                ? 'bg-cyansoft-100 text-cyansoft-700 border-cyansoft-400 hover:bg-cyansoft-200'
+                                : 'bg-slatebook-700 text-cyansoft-50 border-slatebook-800 hover:bg-slatebook-800'}"
+                        >
+                            <span>${isRead ? '✓ Sudah Dibaca' : 'Tandai Sudah Dibaca'}</span>
+                        </button>
+                    </div>
+
+                    <!-- Poin Penting Materi -->
+                    <div class="mt-6">
+                        <h4 class="font-script text-2xl sm:text-3xl font-bold text-slatebook-900 mb-3.5 flex items-center gap-2">
+                            <span class="w-2.5 h-6 rounded-full bg-slatebook-600"></span>
+                            <span>Poin Penting Materi</span>
+                        </h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${mod.keyPoints.map((kp) => `
+                                <div class="kraft-card rounded-2xl p-4 sm:p-5">
+                                    <h5 class="font-bold text-slatebook-900 text-base sm:text-lg mb-1.5">${kp.title}</h5>
+                                    <p class="text-kraft-900 text-sm sm:text-base leading-relaxed">${kp.detail}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Asas Hukum & Pasal Acuan (Langsung Terbuka Penuh) -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <section class="lg:col-span-5 kraft-card rounded-2xl p-6 border-kraft-400">
+                        <h4 class="font-script text-2xl font-bold text-slatebook-900 mb-3.5 flex items-center gap-2">
+                            <span class="w-2.5 h-6 rounded-full bg-cyansoft-600"></span>
+                            <span>Asas-Asas Hukum</span>
+                        </h4>
+                        <div class="space-y-3">
+                            ${mod.principles.map((p) => `
+                                <div class="p-4 rounded-xl bg-kraft-50 border border-kraft-400/80">
+                                    <div class="font-bold text-slatebook-900 text-base">${p.name}</div>
+                                    <p class="text-kraft-900 text-sm sm:text-base mt-1 leading-relaxed">${p.desc}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+
+                    <section class="lg:col-span-7 kraft-card rounded-2xl p-6 border-kraft-400">
+                        <h4 class="font-script text-2xl font-bold text-slatebook-900 mb-3.5 flex items-center gap-2">
+                            <span class="w-2.5 h-6 rounded-full bg-slatebook-700"></span>
+                            <span>Pasal &amp; Ketentuan Acuan</span>
+                        </h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            ${mod.articles.map((art) => `
+                                <div class="p-4 rounded-xl bg-kraft-50 border border-kraft-400/80">
+                                    <span class="inline-block font-mono text-xs font-bold text-slatebook-900 bg-cyansoft-100 border border-cyansoft-300 px-2.5 py-0.5 rounded-md mb-1.5">
+                                        ${art.pasal}
+                                    </span>
+                                    <p class="text-kraft-900 text-sm sm:text-base leading-relaxed">${art.uraian}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Materi & Pola yang Sering Keluar di UAS -->
+                <section class="kraft-card rounded-2xl p-6 sm:p-7 border-2 border-slatebook-400/70 bg-kraft-50/90">
+                    <div class="flex items-center gap-2.5 mb-3.5">
+                        <span class="font-mono text-xs font-bold px-3 py-1 rounded-full bg-slatebook-700 text-cyansoft-100">
+                            FOKUS UAS
+                        </span>
+                        <h4 class="font-script text-2xl sm:text-3xl font-bold text-slatebook-900">
+                            Hal yang Sering Keluar di Ujian
+                        </h4>
+                    </div>
+                    <ul class="space-y-2.5">
+                        ${mod.examHighlights.map((item, idx) => `
+                            <li class="flex items-start gap-3 p-3.5 rounded-xl bg-kraft-100/80 border border-kraft-400/80 text-sm sm:text-base text-kraft-900">
+                                <span class="font-mono font-bold text-xs w-6 h-6 rounded-md bg-slatebook-700 text-cyansoft-100 flex items-center justify-center shrink-0 mt-0.5">
+                                    ${idx + 1}
+                                </span>
+                                <span class="leading-relaxed">${item}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </section>
+
+                <!-- Studi Kasus & Uraian (Langsung Terbuka Penuh) -->
+                <section class="kraft-card rounded-2xl p-6 sm:p-8 border-2 border-cyansoft-400">
+                    <div class="mb-4">
+                        <span class="font-mono text-xs font-bold text-slatebook-900 bg-cyansoft-100 border border-cyansoft-300 px-3 py-1 rounded-full inline-block mb-1.5">
+                            STUDI KASUS
+                        </span>
+                        <h4 class="font-script text-2xl sm:text-3xl font-bold text-slatebook-900">
+                            ${mod.caseStudy.title}
+                        </h4>
+                    </div>
+
+                    <div class="p-4 sm:p-5 rounded-xl bg-kraft-50 border border-kraft-400 text-kraft-900 text-sm sm:text-base leading-relaxed">
+                        <div class="font-bold text-slatebook-900 mb-1">Posisi Kasus:</div>
+                        <p>${mod.caseStudy.facts}</p>
+                    </div>
+
+                    <div class="mt-4">
+                        <div class="p-4 sm:p-5 rounded-xl bg-kraft-50 border-2 border-cyansoft-500 space-y-2.5">
+                            <div class="font-bold text-cyansoft-700 text-sm uppercase tracking-wide">
+                                Uraian Penerapan Ketentuan
+                            </div>
+                            ${mod.caseStudy.analysis.map((paragraph) => `
+                                <p class="text-kraft-900 text-sm sm:text-base leading-relaxed pl-3 border-l-2 border-cyansoft-600">
+                                    ${paragraph}
+                                </p>
+                            `).join('')}
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tombol Navigasi Halaman Buku (Pojok Kanan Bawah: Next) -->
+                <div class="flex items-center justify-between gap-4 pt-1">
+                    <div>
+                        ${prevMod ? `
+                            <button
+                                type="button"
+                                onclick="selectModuleTab('${prevMod.id}', 'prev')"
+                                class="px-4 py-2.5 rounded-xl bg-kraft-50 hover:bg-cyansoft-50 text-slatebook-900 border border-kraft-500 text-sm font-bold transition cursor-pointer"
+                            >
+                                ← Prev
+                            </button>
+                        ` : ''}
+                    </div>
+                    <div class="ml-auto">
+                        <button
+                            type="button"
+                            onclick="selectModuleTab('${nextTargetId}', 'next')"
+                            class="px-5 py-2.5 rounded-xl bg-slatebook-700 hover:bg-slatebook-800 text-cyansoft-50 text-sm font-bold transition cursor-pointer"
+                        >
+                            Next →
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // RENDER TABEL RINGKAS PERBANDINGAN
+        // =====================================================================
+        function renderComparisonStage() {
+            contentStage.innerHTML = `
+                <section class="kraft-card rounded-2xl p-6 sm:p-8 border-kraft-400">
+                    <span class="font-mono text-xs font-bold text-cyansoft-100 bg-slatebook-700 px-3 py-1 rounded-full">
+                        PERBANDINGAN 01
+                    </span>
+                    <h3 class="font-script text-3xl font-bold text-slatebook-900 mt-2 mb-4">
+                        Wanprestasi vs Perbuatan Melawan Hukum (PMH)
+                    </h3>
+                    <div class="overflow-x-auto rounded-xl border border-kraft-500">
+                        <table class="w-full text-left border-collapse text-sm sm:text-base">
+                            <thead>
+                                <tr class="bg-slatebook-700 text-cyansoft-50">
+                                    <th class="p-3.5 font-bold">Aspek</th>
+                                    <th class="p-3.5 font-bold">Wanprestasi</th>
+                                    <th class="p-3.5 font-bold">Perbuatan Melawan Hukum (PMH)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-kraft-300 bg-kraft-50/90">
+                                <tr>
+                                    <td class="p-3.5 font-bold text-slatebook-900">Sumber Kewajiban</td>
+                                    <td class="p-3.5 text-kraft-900">Perjanjian/kontrak yang telah disepakati para pihak.</td>
+                                    <td class="p-3.5 text-kraft-900">Undang-undang (Pasal 1365 KUHPerdata), tanpa perlu hubungan perjanjian sebelumnya.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-bold text-slatebook-900">Somasi / Teguran</td>
+                                    <td class="p-3.5 text-kraft-900">Umumnya diperlukan pernyataan lalai/somasi (Pasal 1238), kecuali ditentukan lain atau lewat waktu tertentu.</td>
+                                    <td class="p-3.5 text-kraft-900">Tidak disyaratkan somasi terlebih dahulu.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-bold text-slatebook-900">Ganti Rugi</td>
+                                    <td class="p-3.5 text-kraft-900">Biaya, kerugian, dan bunga (Pasal 1243 &amp; 1246 KUHPerdata).</td>
+                                    <td class="p-3.5 text-kraft-900">Kerugian materiil dan immateriil serta pemulihan yang dinilai patut oleh hakim.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-bold text-slatebook-900">Beban Pembuktian</td>
+                                    <td class="p-3.5 text-kraft-900">Adanya perjanjian dan tidak terpenuhinya prestasi; debitur membuktikan alasan overmacht jika diajukan.</td>
+                                    <td class="p-3.5 text-kraft-900">Penggugat menguraikan dan membuktikan unsur-unsur PMH (perbuatan, melawan hukum, kesalahan, kerugian, kausalitas).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="kraft-card rounded-2xl p-6 sm:p-8 border-kraft-400">
+                    <span class="font-mono text-xs font-bold text-white bg-cyansoft-700 px-3 py-1 rounded-full">
+                        PERBANDINGAN 02
+                    </span>
+                    <h3 class="font-script text-3xl font-bold text-slatebook-900 mt-2 mb-4">
+                        Syarat Subjektif vs Syarat Objektif Perjanjian (Pasal 1320 KUHPerdata)
+                    </h3>
+                    <div class="overflow-x-auto rounded-xl border border-kraft-500">
+                        <table class="w-full text-left border-collapse text-sm sm:text-base">
+                            <thead>
+                                <tr class="bg-slatebook-800 text-cyansoft-50">
+                                    <th class="p-3.5 font-bold">Aspek</th>
+                                    <th class="p-3.5 font-bold">Syarat Subjektif (Ke-1 &amp; Ke-2)</th>
+                                    <th class="p-3.5 font-bold">Syarat Objektif (Ke-3 &amp; Ke-4)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-kraft-300 bg-kraft-50/90">
+                                <tr>
+                                    <td class="p-3.5 font-bold text-slatebook-900">Unsur</td>
+                                    <td class="p-3.5 text-kraft-900">Sepakat mereka yang mengikatkan dirinya; kecakapan untuk membuat perikatan.</td>
+                                    <td class="p-3.5 text-kraft-900">Suatu hal tertentu; suatu sebab yang halal.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-bold text-slatebook-900">Akibat Hukum</td>
+                                    <td class="p-3.5 font-bold text-slatebook-700">Dapat dimintakan pembatalan.</td>
+                                    <td class="p-3.5 font-bold text-cyansoft-700">Batal demi hukum.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3.5 font-bold text-slatebook-900">Kedudukan Perjanjian</td>
+                                    <td class="p-3.5 text-kraft-900">Tetap berlaku sampai dimintakan pembatalan oleh pihak yang berhak.</td>
+                                    <td class="p-3.5 text-kraft-900">Sejak semula dianggap tidak pernah ada/tidak melahirkan perikatan yang sah.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <div class="flex items-center justify-between gap-4 pt-1">
+                    <div>
+                        <button
+                            type="button"
+                            onclick="selectModuleTab('${modulesData[modulesData.length - 1].id}', 'prev')"
+                            class="px-4 py-2.5 rounded-xl bg-kraft-50 hover:bg-cyansoft-50 text-slatebook-900 border border-kraft-500 text-sm font-bold transition cursor-pointer"
+                        >
+                            ← Prev
+                        </button>
+                    </div>
+                    <div class="ml-auto">
+                        <button
+                            type="button"
+                            onclick="selectModuleTab('${modulesData[0].id}', 'next')"
+                            class="px-5 py-2.5 rounded-xl bg-slatebook-700 hover:bg-slatebook-800 text-cyansoft-50 text-sm font-bold transition cursor-pointer"
+                        >
+                            Next →
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // HANDLER INTERAKSI MODUL & PENCARIAN (TANPA RE-RENDER / BUKA SLIDE)
+        // =====================================================================
+        function toggleReadStatus(moduleId) {
+            if (readModules.has(moduleId)) {
+                readModules.delete(moduleId);
+            } else {
+                readModules.add(moduleId);
+            }
+            const isRead = readModules.has(moduleId);
+            readCountText.textContent = `${readModules.size}/${modulesData.length}`;
+
+            const btn = document.getElementById(`readToggleBtn-${moduleId}`);
+            if (btn) {
+                btn.className = `shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold border transition cursor-pointer ${
+                    isRead
+                        ? 'bg-cyansoft-100 text-cyansoft-700 border-cyansoft-400 hover:bg-cyansoft-200'
+                        : 'bg-slatebook-700 text-cyansoft-50 border-slatebook-800 hover:bg-slatebook-800'
+                }`;
+                btn.innerHTML = `<span>${isRead ? '✓ Sudah Dibaca' : 'Tandai Sudah Dibaca'}</span>`;
+            }
+
+            const tabCheck = document.querySelector(`[data-tab-check="${moduleId}"]`);
+            if (tabCheck) {
+                tabCheck.classList.toggle('hidden', !isRead);
+            }
+        }
+
+        function runKeywordSearch(rawQuery) {
+            const query = rawQuery.trim();
+            if (!query) {
+                searchResultsBox.classList.add('hidden');
+                clearSearchBtn.classList.add('hidden');
+                return;
+            }
+
+            clearSearchBtn.classList.remove('hidden');
+            searchResultsBox.classList.remove('hidden');
+            searchKeywordLabel.textContent = query;
+
+            const q = query.toLowerCase();
+            const matches = [];
+
+            modulesData.forEach((mod) => {
+                mod.keyPoints.forEach((kp) => {
+                    if (kp.title.toLowerCase().includes(q) || kp.detail.toLowerCase().includes(q)) {
+                        matches.push({
+                            moduleId: mod.id,
+                            tag: `${mod.code}. ${mod.tabName} • Poin Penting`,
+                            heading: kp.title,
+                            body: kp.detail
+                        });
+                    }
+                });
+
+                mod.principles.forEach((pr) => {
+                    if (pr.name.toLowerCase().includes(q) || pr.desc.toLowerCase().includes(q)) {
+                        matches.push({
+                            moduleId: mod.id,
+                            tag: `${mod.code}. ${mod.tabName} • Asas`,
+                            heading: pr.name,
+                            body: pr.desc
+                        });
+                    }
+                });
+
+                mod.articles.forEach((art) => {
+                    if (art.pasal.toLowerCase().includes(q) || art.uraian.toLowerCase().includes(q)) {
+                        matches.push({
+                            moduleId: mod.id,
+                            tag: `${mod.code}. ${mod.tabName} • Pasal`,
+                            heading: art.pasal,
+                            body: art.uraian
+                        });
+                    }
+                });
+            });
+
+            if (matches.length === 0) {
+                searchResultsGrid.innerHTML = `
+                    <div class="col-span-full text-center py-5 text-base text-kraft-800">
+                        Tidak ditemukan kecocokan untuk "<strong>${query}</strong>". Coba kata kunci lain seperti <em>499</em>, <em>1320</em>, <em>1365</em>, <em>1381</em>, atau <em>waris</em>.
+                    </div>
+                `;
+                return;
+            }
+
+            searchResultsGrid.innerHTML = matches.slice(0, 8).map((m) => `
+                <button
+                    type="button"
+                    onclick="openModuleFromSearch('${m.moduleId}')"
+                    class="text-left p-4 rounded-xl bg-kraft-50 hover:bg-cyansoft-50 border border-kraft-400 transition cursor-pointer"
+                >
+                    <span class="font-mono text-[11px] font-bold text-slatebook-900 bg-cyansoft-100 px-2.5 py-0.5 rounded-md border border-cyansoft-300">
+                        ${m.tag}
+                    </span>
+                    <div class="font-bold text-slatebook-900 text-base mt-1.5">${m.heading}</div>
+                    <p class="text-kraft-900 text-sm mt-1 line-clamp-2">${m.body}</p>
+                </button>
+            `).join('');
+        }
+
+        function openModuleFromSearch(moduleId) {
+            searchResultsBox.classList.add('hidden');
+            selectModuleTab(moduleId);
+        }
+
+        searchInput.addEventListener('input', (e) => runKeywordSearch(e.target.value));
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            runKeywordSearch('');
+        });
+        closeSearchBoxBtn.addEventListener('click', () => {
+            searchResultsBox.classList.add('hidden');
+        });
+
+        // Inisialisasi tampilan awal
+        renderTabs();
+        renderStage();
+    </script>
+</body>
+</html>
