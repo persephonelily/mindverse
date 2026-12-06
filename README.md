@@ -1,2 +1,2 @@
 # mindverse
-about knowledge
+Beyond Learning, Into Understanding.
